@@ -224,15 +224,6 @@ const RichTextEditor = ({
     },
   });
 
-  useEffect(() => {
-    if (editor) {
-      const html = converter.makeHtml(content);
-      if (editor.getHTML() !== html) {
-        editor.commands.setContent(html, false);
-      }
-    }
-  }, [content, editor]);
-
   return (
     <div>
       <MenuBar editor={editor} />
