@@ -199,6 +199,108 @@ Versatile Full-Stack Developer with a proven track record of building and deploy
 `
     },
     {
+      id: 'devops-engineer',
+      name: 'DevOps Engineer',
+      jobDescription: `Job Title: DevOps Engineer
+
+We are seeking an experienced DevOps Engineer to join our growing team. You will be responsible for automating our build and deployment pipelines, managing our cloud infrastructure, and ensuring system reliability and scalability.
+
+Responsibilities:
+- Design, build, and maintain our CI/CD pipeline.
+- Manage and monitor our cloud infrastructure on AWS and/or GCP.
+- Implement infrastructure as code using tools like Terraform or CloudFormation.
+- Work with development teams to ensure smooth and frequent releases.
+
+Qualifications:
+- Proven experience as a DevOps Engineer.
+- Strong knowledge of CI/CD tools (e.g., Jenkins, GitLab CI, CircleCI).
+- Experience with containerization technologies like Docker and Kubernetes.
+- Proficient in scripting languages such as Python or Bash.
+- Hands-on experience with cloud providers like AWS, GCP, or Azure.`,
+      data: `DAVID CHEN
+(555) 555-5555 | david.chen@email.com | linkedin.com/in/davidchen | Remote
+
+## Professional Summary
+A certified DevOps Engineer with 6+ years of experience in automating, building, and scaling cloud-native infrastructure. Expertise in CI/CD, container orchestration, and infrastructure as code. Passionate about improving development workflows and system reliability.
+
+## Experience
+### Senior DevOps Engineer | 2020-05-01 - Present
+#### ScaleUp Technologies | Remote
+* Architected and implemented a CI/CD pipeline using GitLab CI, reducing deployment time by 60%.
+* Managed a Kubernetes cluster on AWS EKS, achieving 99.99% uptime for production services.
+* Developed Terraform modules to automate the provisioning of cloud resources, ensuring consistency and reducing manual errors.
+* Implemented a monitoring and alerting system using Prometheus and Grafana.
+
+### DevOps Engineer | 2017-02-01 - 2020-04-30
+#### InfraWorks | Boston, MA
+* Maintained and improved Jenkins pipelines for Java and Node.js applications.
+* Migrated monolithic applications to a microservices architecture using Docker.
+* Wrote Ansible playbooks for configuration management.
+
+## Certifications
+* AWS Certified DevOps Engineer – Professional
+* Certified Kubernetes Administrator (CKA)
+
+## Skills
+* **Cloud:** AWS (EKS, EC2, S3, RDS, VPC), GCP
+* **CI/CD:** GitLab CI, Jenkins, CircleCI
+* **IaC:** Terraform, Ansible, CloudFormation
+* **Containers:** Docker, Kubernetes, Helm
+* **Scripting:** Bash, Python
+* **Monitoring:** Prometheus, Grafana, ELK Stack
+`
+    },
+    {
+      id: 'mobile-developer',
+      name: 'Mobile Developer',
+      jobDescription: `Job Title: Mobile Developer (React Native)
+
+We are looking for a Mobile Developer to create and maintain high-quality mobile applications for both iOS and Android. You will be working with the React Native framework to build beautiful and performant user interfaces.
+
+Responsibilities:
+- Develop cross-platform mobile applications using React Native.
+- Collaborate with designers and product managers to create a seamless mobile experience.
+- Write clean, maintainable, and testable code.
+- Deploy applications to the Apple App Store and Google Play Store.
+
+Qualifications:
+- Proven experience as a Mobile Developer with React Native.
+- Strong understanding of mobile UI/UX principles.
+- Experience with native build tools, like Xcode and Android Studio.
+- Familiarity with RESTful APIs and offline storage.`,
+      data: `EMILY WHITE
+(555) 666-7777 | emily.white@email.com | linkedin.com/in/emilywhite | New York, NY
+
+## Professional Summary
+Creative and detail-oriented Mobile Developer with 4 years of experience specializing in cross-platform development with React Native. Proven ability to build, test, and deploy high-quality mobile applications from concept to launch.
+
+## Experience
+### React Native Developer | 2019-09-01 - Present
+#### AppFactory | New York, NY
+* Led the development of a new social networking app, now with over 100,000 downloads on both iOS and Android.
+* Built reusable components and a shared component library to accelerate development.
+* Integrated with native modules and third-party APIs for features like push notifications and in-app purchases.
+* Managed the entire app deployment process to both the App Store and Play Store.
+
+### Junior Mobile Developer | 2018-01-01 - 2019-08-31
+#### Mobile First Co. | Remote
+* Assisted in the maintenance and feature development of existing native iOS (Swift) and Android (Kotlin) apps.
+* Gained experience with mobile-specific challenges like performance optimization and battery life management.
+* Contributed to the team's transition to React Native for new projects.
+
+## Education
+### Bachelor of Science in Information Technology | 2014-09-01 - 2017-12-31
+#### New York University | New York, NY
+
+## Skills
+* **Languages:** JavaScript (ES6+), TypeScript
+* **Frameworks:** React Native, React
+* **Platforms:** iOS, Android
+* **Tools:** Xcode, Android Studio, Fastlane, Git, Jest
+* **Concepts:** State Management (Redux), Push Notifications, REST APIs, Offline Sync
+`
+    },
+    {
       id: 'modern',
       name: 'Modern & Clean',
       jobDescription: `Job Title: UX/UI Designer
