@@ -24,9 +24,17 @@ export type ParsedResume = {
 function getNodeText(node: any): string {
     if (typeof node === 'string') return node.trim();
     if (!node) return '';
+    
+    // If it's a link, reconstruct the <a> tag
+    if (node.type === 'a' && node.props) {
+        const href = node.props.href;
+        const text = getNodeText(node.props.children);
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+    }
+
     if (node.props && node.props.children) {
         if (Array.isArray(node.props.children)) {
-            return node.props.children.map(getNodeText).join(' ');
+            return node.props.children.map(getNodeText).join(''); // Use join('') to preserve spacing from HTML
         }
         return getNodeText(node.props.children);
     }
