@@ -34,6 +34,12 @@ Detail-oriented and results-driven software engineer with 5+ years of experience
 * Wrote unit and integration tests, increasing code coverage from 60% to 85%.
 * Collaborated with product managers and designers to translate requirements into technical specifications.
 
+## Projects
+### Personal Portfolio Website | 2023-01-01 - 2023-03-01
+* Developed a personal portfolio website using Next.js and Tailwind CSS to showcase my projects and skills.
+* Implemented a blog section with Markdown support and static site generation for optimal performance.
+* Deployed the website on Vercel with a CI/CD pipeline.
+
 ## Education
 ### Bachelor of Science in Computer Science | 2014-09-01 - 2018-05-31
 #### University of California, Berkeley | Berkeley, CA
@@ -87,6 +93,12 @@ A passionate Frontend Developer with a strong focus on creating responsive, user
 * Wrote clean, maintainable code and participated in regular code reviews.
 * Fixed bugs and implemented minor features on existing projects.
 
+## Projects
+### E-commerce Store UI | 2022-01-01 - 2022-04-01
+* Built a fully responsive and interactive e-commerce frontend using React and the Context API for state management.
+* Integrated with a headless CMS for product management.
+* Achieved a 95+ Lighthouse score for performance and accessibility.
+
 ## Education
 ### Bachelor of Arts in Web Design | 2013-09-01 - 2017-05-31
 #### Texas State University | San Marcos, TX
@@ -135,6 +147,12 @@ Results-oriented Backend Developer with experience in building scalable, high-pe
 * Assisted in developing and maintaining server-side logic for various client projects.
 * Wrote scripts for data migration and database management.
 * Gained experience with cloud services like AWS S3 and EC2.
+
+## Projects
+### URL Shortener Service | 2021-01-01 - 2021-03-01
+* Built a high-performance URL shortener with Go and Redis.
+* Implemented custom short URLs and analytics tracking for link clicks.
+* Handled over 10,000 requests per minute in load testing.
 
 ## Education
 ### Bachelor of Science in Software Engineering | 2012-09-01 - 2016-06-30
@@ -185,6 +203,11 @@ Versatile Full-Stack Developer with a proven track record of building and deploy
 * Worked on both frontend and backend tasks for various client websites.
 * Built custom WordPress themes and plugins with PHP and JavaScript.
 * Maintained and updated existing web applications.
+
+## Projects
+### Task Management App | 2022-01-01 - 2022-05-01
+* Created a full-stack task management application with a React frontend and a Node.js/Express backend.
+* Features include drag-and-drop functionality, user authentication, and real-time updates with Socket.IO.
 
 ## Education
 ### Coding Bootcamp Certificate | 2017-03-01 - 2017-09-01
@@ -237,6 +260,12 @@ A certified DevOps Engineer with 6+ years of experience in automating, building,
 * Migrated monolithic applications to a microservices architecture using Docker.
 * Wrote Ansible playbooks for configuration management.
 
+## Projects
+### Home Lab Automation | 2022-01-01 - Present
+* Built a home Kubernetes cluster using Raspberry Pis and Ansible.
+* Deployed self-hosted services like Plex, Pi-hole, and Home Assistant.
+* Configured monitoring and alerting for the cluster.
+
 ## Certifications
 * AWS Certified DevOps Engineer – Professional
 * Certified Kubernetes Administrator (CKA)
@@ -287,6 +316,11 @@ Creative and detail-oriented Mobile Developer with 4 years of experience special
 * Assisted in the maintenance and feature development of existing native iOS (Swift) and Android (Kotlin) apps.
 * Gained experience with mobile-specific challenges like performance optimization and battery life management.
 * Contributed to the team's transition to React Native for new projects.
+
+## Projects
+### Weather App | 2021-06-01 - 2021-08-01
+* Developed a cross-platform weather app using React Native and the OpenWeatherMap API.
+* Implemented features like geolocation, 5-day forecast, and animated weather icons.
 
 ## Education
 ### Bachelor of Science in Information Technology | 2014-09-01 - 2017-12-31
