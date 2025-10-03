@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -11,14 +12,14 @@ import { Download, Loader2 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
-const defaultTemplate = templates.find(t => t.id === 'default');
+const defaultTemplate = templates.find(t => t.id === 'piyush');
 const defaultResume = defaultTemplate?.data ?? '';
 const defaultJobDescription = defaultTemplate?.jobDescription ?? '';
 
 export default function ResumeCraftMain() {
   const [resumeText, setResumeText] = useState(defaultResume);
   const [jobDescription, setJobDescription] = useState(defaultJobDescription);
-  const [template, setTemplate] = useState('classic');
+  const [template, setTemplate] = useState('chronological');
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const resumePreviewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);

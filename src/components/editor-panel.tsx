@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
@@ -5,7 +6,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User, X } from 'lucide-react';
+import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User, X, Github } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -172,6 +173,7 @@ export default function EditorPanel({
                      <SelectItem value="creative">Creative & Bold</SelectItem>
                      <SelectItem value="minimalist">Minimalist</SelectItem>
                      <SelectItem value="technical">Technical</SelectItem>
+                     <SelectItem value="chronological">Chronological</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
