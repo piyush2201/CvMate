@@ -5,7 +5,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Briefcase, Palette, Upload, Loader2 } from 'lucide-react';
+import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -28,6 +28,7 @@ type EditorPanelProps = {
   setJobDescription: Dispatch<SetStateAction<string>>;
   template: string;
   setTemplate: Dispatch<SetStateAction<string>>;
+  setProfilePicture: Dispatch<SetStateAction<string | null>>;
 };
 
 export default function EditorPanel({
@@ -37,9 +38,11 @@ export default function EditorPanel({
   setJobDescription,
   template,
   setTemplate,
+  setProfilePicture,
 }: EditorPanelProps) {
   const [isParsing, setIsParsing] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const photoInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const handleRoleChange = (roleId: string) => {
@@ -61,7 +64,7 @@ export default function EditorPanel({
     });
   };
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleResumeFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
@@ -97,7 +100,32 @@ export default function EditorPanel({
     }
   };
 
+  const handlePhotoFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const dataUri = await fileToDataUri(file);
+      setProfilePicture(dataUri);
+      toast({
+        title: 'Photo Uploaded',
+        description: 'Your profile picture has been updated.',
+      });
+    } catch (error) {
+       toast({
+        title: 'Error',
+        description: 'Could not upload the photo. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+        if (photoInputRef.current) {
+            photoInputRef.current.value = '';
+        }
+    }
+  };
+
   const triggerFileSelect = () => fileInputRef.current?.click();
+  const triggerPhotoSelect = () => photoInputRef.current?.click();
 
   return (
     <div className="space-y-8">
@@ -141,27 +169,41 @@ export default function EditorPanel({
            </div>
 
            <div>
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-                accept=".txt,.md,.pdf,.docx,.jpg,.jpeg,.png"
-                disabled={isParsing}
-              />
-              <Button onClick={triggerFileSelect} disabled={isParsing} variant="outline" className="w-full">
-                {isParsing ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Parsing with AI...
-                  </>
-                ) : (
-                  <>
-                    <Upload className="mr-2 h-4 w-4" />
-                    Parse from File (PDF, DOCX, JPG...)
-                  </>
-                )}
-              </Button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input
+                    type="file"
+                    ref={photoInputRef}
+                    onChange={handlePhotoFileChange}
+                    className="hidden"
+                    accept="image/png, image/jpeg, image/jpg"
+                />
+                <Button onClick={triggerPhotoSelect} variant="outline">
+                    <User className="mr-2 h-4 w-4" />
+                    Upload Photo
+                </Button>
+
+                <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleResumeFileChange}
+                    className="hidden"
+                    accept=".txt,.md,.pdf,.docx,.jpg,.jpeg,.png"
+                    disabled={isParsing}
+                />
+                <Button onClick={triggerFileSelect} disabled={isParsing} variant="outline">
+                    {isParsing ? (
+                    <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Parsing...
+                    </>
+                    ) : (
+                    <>
+                        <Upload className="mr-2 h-4 w-4" />
+                        Parse from File
+                    </>
+                    )}
+                </Button>
+              </div>
                <p className="text-xs text-muted-foreground mt-2 text-center">Or paste your content below.</p>
             </div>
 

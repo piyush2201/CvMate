@@ -1,8 +1,10 @@
 import { ParsedResume } from '@/lib/resume-parser-client';
 import { Mail, Phone, Linkedin, MapPin, Globe } from 'lucide-react';
+import Image from 'next/image';
 
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
+  profilePicture: string | null;
 };
 
 const renderContactInfo = (contactLines: string[]) => {
@@ -27,7 +29,7 @@ const renderContactInfo = (contactLines: string[]) => {
   );
 };
 
-const ResumePreviewCreative = ({ parsedResume }: ResumePreviewProps) => {
+const ResumePreviewCreative = ({ parsedResume, profilePicture }: ResumePreviewProps) => {
   const summarySection = parsedResume.sections.find(s => s.title.toLowerCase() === 'professional summary');
   const otherSections = parsedResume.sections.filter(s => s.title.toLowerCase() !== 'professional summary');
 
@@ -36,10 +38,14 @@ const ResumePreviewCreative = ({ parsedResume }: ResumePreviewProps) => {
       {/* Left Column */}
       <div className="w-1/3 bg-gray-800 text-white p-6 flex flex-col">
         <div className="text-center mt-4">
-          <div className="w-32 h-32 rounded-full bg-primary mx-auto mb-4 flex items-center justify-center">
-            <span className="text-6xl font-bold text-white">
-                {parsedResume.name.split(' ').map(n => n[0]).join('')}
-            </span>
+          <div className="w-32 h-32 rounded-full bg-primary mx-auto mb-4 flex items-center justify-center relative overflow-hidden">
+            {profilePicture ? (
+              <Image src={profilePicture} alt={parsedResume.name} layout="fill" objectFit="cover" />
+            ) : (
+                <span className="text-6xl font-bold text-white">
+                    {parsedResume.name.split(' ').map(n => n[0]).join('')}
+                </span>
+            )}
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-white">{parsedResume.name}</h1>
           <div className="mt-4">

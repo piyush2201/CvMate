@@ -10,10 +10,11 @@ const converter = new showdown.Converter();
 type ResumePreviewProps = {
   resumeText: string; // This is markdown
   template?: 'classic' | 'modern' | 'creative';
+  profilePicture: string | null;
 };
 
 const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
-  ({ resumeText, template = 'classic' }, ref) => {
+  ({ resumeText, template = 'classic', profilePicture }, ref) => {
     const [htmlContent, setHtmlContent] = useState('');
 
     useEffect(() => {
@@ -31,7 +32,7 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
         case 'modern':
           return <ResumePreviewModern parsedResume={parsedResume} />;
         case 'creative':
-          return <ResumePreviewCreative parsedResume={parsedResume} />;
+          return <ResumePreviewCreative parsedResume={parsedResume} profilePicture={profilePicture} />;
         case 'classic':
         default:
           return <ResumePreviewClassic parsedResume={parsedResume} />;

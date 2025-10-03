@@ -19,6 +19,7 @@ export default function ResumeCraftMain() {
   const [resumeText, setResumeText] = useState(defaultResume);
   const [jobDescription, setJobDescription] = useState(defaultJobDescription);
   const [template, setTemplate] = useState('classic');
+  const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const resumePreviewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -99,6 +100,7 @@ export default function ResumeCraftMain() {
         setJobDescription={setJobDescription}
         template={template}
         setTemplate={setTemplate}
+        setProfilePicture={setProfilePicture}
       />
       <div className="md:sticky top-8">
         <Card className="h-auto lg:h-[calc(100vh-6rem)]">
@@ -117,7 +119,7 @@ export default function ResumeCraftMain() {
           </CardHeader>
           <ScrollArea className="h-full w-full">
             <CardContent className="p-2 sm:p-4 md:p-6">
-                <ResumePreview resumeText={resumeText} template={template} ref={resumePreviewRef} />
+                <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} ref={resumePreviewRef} />
             </CardContent>
           </ScrollArea>
         </Card>
@@ -127,7 +129,7 @@ export default function ResumeCraftMain() {
     {/* Hidden element for PDF generation */}
     <div className="absolute -z-10 -left-[9999px] top-0">
         <div ref={resumePreviewForDownload} style={{ width: '827px' /* A4 width in pixels at 96 DPI */ }}>
-            <ResumePreview resumeText={resumeText} template={template} />
+            <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} />
         </div>
     </div>
     </>
