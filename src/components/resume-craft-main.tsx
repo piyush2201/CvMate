@@ -4,38 +4,9 @@ import { useState } from 'react';
 import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
 import { Card, CardContent } from './ui/card';
+import { templates } from '@/lib/resume-templates';
 
-const defaultResume = `John Doe
-(123) 456-7890 | john.doe@email.com | linkedin.com/in/johndoe | San Francisco, CA
-
-## Professional Summary
-Detail-oriented and results-driven software engineer with 5+ years of experience in designing, developing, and implementing innovative software solutions. Proven ability to lead projects, mentor junior developers, and collaborate effectively with cross-functional teams to deliver high-quality products.
-
-## Experience
-### Senior Software Engineer | 2020-01-01 - Present
-#### Tech Solutions Inc. | San Francisco, CA
-* Led a team of 5 engineers in developing a new customer-facing analytics dashboard, resulting in a 20% increase in user engagement.
-* Engineered and implemented a scalable microservices architecture using Node.js, and Docker, improving system reliability by 30%.
-* Optimized application performance by identifying and resolving bottlenecks, which decreased page load times by 40%.
-
-### Software Engineer | 2018-06-01 - 2019-12-31
-#### Innovate Corp. | New York, NY
-* Developed and maintained features for a large-scale e-commerce platform using React and Redux.
-* Wrote unit and integration tests, increasing code coverage from 60% to 85%.
-* Collaborated with product managers and designers to translate requirements into technical specifications.
-
-## Education
-### Bachelor of Science in Computer Science | 2014-09-01 - 2018-05-31
-#### University of California, Berkeley | Berkeley, CA
-* GPA: 3.8/4.0
-* Relevant Coursework: Data Structures, Algorithms, Web Development, Database Systems.
-
-## Skills
-* **Languages:** JavaScript (ES6+), TypeScript, Python, HTML/CSS
-* **Frameworks:** React, Node.js, Express.js, Next.js
-* **Databases:** PostgreSQL, MongoDB, Redis
-* **Tools:** Git, Docker, Kubernetes, Webpack, Jest, CI/CD
-`;
+const defaultResume = templates.find(t => t.id === 'default')?.data ?? '';
 
 const defaultJobDescription = `Job Title: Frontend Engineer
 

@@ -8,7 +8,15 @@ import { Textarea } from '@/components/ui/textarea';
 import KeywordSuggestions from './ai/keyword-suggestions';
 import PersonalizedRecs from './ai/personalized-recs';
 import AtsScore from './ai/ats-score';
-import { Lightbulb, FileScan, Bot, Award } from 'lucide-react';
+import { Lightbulb, FileScan, Bot, Award, Files } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { templates } from '@/lib/resume-templates';
 
 type EditorPanelProps = {
   resumeText: string;
@@ -23,6 +31,14 @@ export default function EditorPanel({
   jobDescription,
   setJobDescription,
 }: EditorPanelProps) {
+
+  const handleTemplateChange = (templateId: string) => {
+    const selectedTemplate = templates.find(t => t.id === templateId);
+    if (selectedTemplate) {
+      setResumeText(selectedTemplate.data);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <Card>
@@ -33,6 +49,21 @@ export default function EditorPanel({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="grid w-full gap-1.5">
+            <Label htmlFor="template-select" className="flex items-center gap-2"><Files className="h-4 w-4"/>Resume Template</Label>
+            <Select onValueChange={handleTemplateChange} defaultValue="default">
+              <SelectTrigger id="template-select">
+                <SelectValue placeholder="Select a template" />
+              </SelectTrigger>
+              <SelectContent>
+                {templates.map(template => (
+                  <SelectItem key={template.id} value={template.id}>
+                    {template.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="grid w-full gap-1.5">
             <Label htmlFor="resume-text">Resume Content</Label>
             <Textarea
