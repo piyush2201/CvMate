@@ -26,34 +26,6 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
-
-const htmlToMarkdown = (html: string): string => {
-  // This is a simplified converter. For complex needs, a library is better.
-  return html
-    .replace(/<p>(.*?)<\/p>/g, '$1\n')
-    .replace(/<h2>(.*?)<\/h2>/g, '## $1')
-    .replace(/<h3>(.*?)<\/h3>/g, '### $1')
-    .replace(/<h4>(.*?)<\/h4>/g, '#### $1')
-    .replace(/<strong>(.*?)<\/strong>/g, '**$1**')
-    .replace(/<em>(.*?)<\/em>/g, '*$1*')
-    .replace(/<s>(.*?)<\/s>/g, '~~$1~~')
-    .replace(/<ul>/g, '')
-    .replace(/<\/ul>/g, '')
-    .replace(/<ol>/g, '')
-    .replace(/<\/ol>/g, '')
-    .replace(/<li>(.*?)<\/li>/g, (match, content) => {
-        // Determine if it's in an ordered list by looking at the parent
-        // This is a very simplistic check
-        return `* ${content}`;
-    })
-    .replace(/<a href="(.*?)">(.*?)<\/a>/g, '[$2]($1)')
-    .replace(/<br>/g, '\n')
-    .replace(/&gt;/g, '>')
-    .replace(/&lt;/g, '<')
-    .replace(/&amp;/g, '&');
-};
-
-
 const LinkEditor = ({ editor }: { editor: any }) => {
   const [url, setUrl] = useState(editor.getAttributes('link').href || '');
   
@@ -223,6 +195,12 @@ const RichTextEditor = ({
         },
         heading: {
             levels: [2, 3, 4],
+        },
+        // Convert markdown to HTML on paste
+        clipboard: {
+            parseOptions: {
+                preserveWhitespace: 'full'
+            }
         }
       }),
       Placeholder.configure({
@@ -230,7 +208,7 @@ const RichTextEditor = ({
           'Paste your resume here or select a role to start...',
       }),
       Link.configure({
-        openOnClick: false,
+        openOnClick: true,
         autolink: true,
         validate: href => /^https?:\/\//.test(href),
       }),
@@ -243,16 +221,19 @@ const RichTextEditor = ({
       },
     },
     onUpdate({ editor }) {
-      onChange(htmlToMarkdown(editor.getHTML()));
+      onChange(editor.getHTML());
     },
   });
 
+  // This effect ensures that if the content prop changes from the outside
+  // (e.g., loading a template), the editor's content is updated.
+  // It prevents a feedback loop by checking if the content is truly different.
   useEffect(() => {
     if (editor) {
-        // A listener for external changes to the content
-        if (editor.getHTML() !== content) {
-            editor.commands.setContent(content, false);
-        }
+      const editorContent = editor.getHTML();
+      if (editorContent !== content) {
+        editor.commands.setContent(content, false); // `false` means don't emit an update event
+      }
     }
   }, [content, editor]);
 
@@ -291,5 +272,3 @@ const RichTextEditor = ({
 };
 
 export default RichTextEditor;
-
-    

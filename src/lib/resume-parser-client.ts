@@ -1,8 +1,3 @@
-const markdownLinkRegex = /\[(.*?)\]\((.*?)\)/g;
-
-function markdownToHtml(text: string): string {
-    return text.replace(markdownLinkRegex, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-}
 
 export type ResumeItem = {
   title: string;
@@ -22,9 +17,11 @@ export type ParsedResume = {
   sections: ResumeSection[];
 };
 
-// Main function to parse markdown resume text
-export function parseResumeText(markdownText: string): ParsedResume {
-    const lines = markdownText.split('\n');
+
+// Main function to parse HTML resume text
+export function parseResumeText(htmlText: string): ParsedResume {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = htmlText;
 
     const parsed: ParsedResume = {
         name: 'Your Name',
@@ -32,83 +29,73 @@ export function parseResumeText(markdownText: string): ParsedResume {
         sections: [],
     };
 
-    if (lines.length === 0) return parsed;
-
-    // Handle name - typically the first non-empty line if it's a heading
-    const firstLine = lines.find(l => l.trim() !== '');
-    if (firstLine?.startsWith('# ')) {
-        parsed.name = firstLine.substring(2).trim();
-        lines.splice(lines.indexOf(firstLine), 1);
-    } else if (firstLine) {
-        parsed.name = firstLine.trim();
-        lines.splice(lines.indexOf(firstLine), 1);
+    const children = Array.from(tempDiv.children);
+    if (children.length === 0) {
+        // Fallback for plain text
+        const lines = htmlText.split('\n').filter(l => l.trim() !== '');
+        if (lines.length > 0) parsed.name = lines.shift() || 'Your Name';
+        if (lines.length > 0) parsed.contactInfo = lines.shift()?.split('|').map(s => s.trim()) || [];
+        if (lines.length > 0) parsed.sections.push({ title: 'Content', items: lines });
+        return parsed;
     }
 
-    // Handle contact info - typically the line after the name, starting with 'p:' or just text
-    const secondLine = lines.find(l => l.trim() !== '');
-    if (secondLine?.toLowerCase().startsWith('p: ')) {
-        const contactString = secondLine.substring(3).trim();
-        parsed.contactInfo = contactString.split('|').map(s => markdownToHtml(s.trim()));
-        lines.splice(lines.indexOf(secondLine), 1);
-    } else if (secondLine && !secondLine.startsWith('#')) {
-         const contactString = secondLine.trim();
-         parsed.contactInfo = contactString.split('|').map(s => markdownToHtml(s.trim()));
-         lines.splice(lines.indexOf(secondLine), 1);
-    }
 
+    // First H1 or P is the name
+    const nameElement = children.find(el => el.tagName === 'H1' || el.tagName === 'P');
+    if (nameElement) {
+        parsed.name = nameElement.innerHTML;
+        nameElement.remove();
+    }
+    
+    // The next P is contact info
+    const contactElement = Array.from(tempDiv.children).find(el => el.tagName === 'P');
+     if (contactElement) {
+        parsed.contactInfo = contactElement.innerHTML.split('|').map(s => s.trim());
+        contactElement.remove();
+    }
 
     let currentSection: ResumeSection | null = null;
     let currentItem: ResumeItem | null = null;
 
-    lines.forEach(line => {
-        line = line.trim();
-        if (line === '') return;
-
-        if (line.startsWith('## ')) {
+    for (const el of Array.from(tempDiv.children)) {
+        if (el.tagName === 'H2') {
             if (currentSection) {
                 if (currentItem) currentSection.items.push(currentItem);
                 parsed.sections.push(currentSection);
             }
-            currentSection = { title: markdownToHtml(line.substring(3).trim()), items: [] };
+            currentSection = { title: el.innerHTML, items: [] };
             currentItem = null;
-        } else if (line.startsWith('### ')) {
+        } else if (el.tagName === 'H3') {
             if (currentSection && currentItem) {
                 currentSection.items.push(currentItem);
             }
-            const content = line.substring(4).trim();
+            const content = el.innerHTML;
             const parts = content.split('|').map(p => p.trim());
-            currentItem = { 
-                title: markdownToHtml(parts[0] || ''), 
-                dateRange: markdownToHtml(parts[1] || ''), 
-                subtitle: '', 
-                points: [] 
-            };
-        } else if (line.startsWith('#### ')) {
+            currentItem = { title: parts[0] || '', dateRange: parts[1] || '', subtitle: '', points: [] };
+        } else if (el.tagName === 'H4') {
             if (currentItem) {
-                currentItem.subtitle = markdownToHtml(line.substring(5).trim());
+                currentItem.subtitle = el.innerHTML;
             }
-        } else if (line.startsWith('* ') || line.startsWith('- ')) {
-            const pointText = markdownToHtml(line.substring(2).trim());
+        } else if (el.tagName === 'UL') {
+            const points = Array.from(el.querySelectorAll('li')).map(li => li.innerHTML);
             if (currentItem) {
-                currentItem.points.push(pointText);
+                currentItem.points.push(...points);
             } else if (currentSection) {
-                // For simple lists under a section title (e.g., Skills)
-                currentSection.items.push(pointText);
+                currentSection.items.push(...points);
             }
-        } else {
-            // This is a plain text line, could be a summary or a list of skills without bullets
+        } else if (el.tagName === 'P') {
             if (currentSection) {
-                currentSection.items.push(markdownToHtml(line));
+                currentSection.items.push(el.innerHTML);
             }
         }
-    });
+    }
 
     // Push the last processed section and item
     if (currentSection) {
         if (currentItem) currentSection.items.push(currentItem);
         parsed.sections.push(currentSection);
     }
-
+    
     // Clean up sections that might be empty
     parsed.sections = parsed.sections.filter(s => s.items.length > 0 || s.title.trim() !== '');
 

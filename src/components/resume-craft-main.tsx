@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -23,11 +23,10 @@ export default function ResumeCraftMain() {
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const resumePreviewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
-  const [key, setKey] = useState(0);
-
+  const [forceRender, setForceRender] = useState(0);
 
   const handleReload = () => {
-    setKey(prevKey => prevKey + 1);
+    setForceRender(prev => prev + 1);
   };
 
   const handleDownload = async () => {
@@ -132,7 +131,7 @@ export default function ResumeCraftMain() {
           </CardHeader>
           <ScrollArea className="h-full w-full">
             <CardContent className="p-2 sm:p-4 md:p-6">
-                <ResumePreview key={key} resumeText={resumeText} template={template} profilePicture={profilePicture} ref={resumePreviewRef} />
+                <ResumePreview forceRender={forceRender} resumeText={resumeText} template={template} profilePicture={profilePicture} ref={resumePreviewRef} />
             </CardContent>
           </ScrollArea>
         </Card>
