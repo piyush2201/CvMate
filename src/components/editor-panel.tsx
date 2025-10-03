@@ -4,7 +4,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Files } from 'lucide-react';
+import { FileScan, Bot, Files, Briefcase } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -33,6 +33,9 @@ export default function EditorPanel({
     const selectedTemplate = templates.find(t => t.id === templateId);
     if (selectedTemplate) {
       setResumeText(selectedTemplate.data);
+      if (selectedTemplate.jobDescription) {
+        setJobDescription(selectedTemplate.jobDescription);
+      }
     }
   };
 
@@ -46,11 +49,11 @@ export default function EditorPanel({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid w-full gap-1.5">
-            <Label htmlFor="template-select" className="flex items-center gap-2"><Files className="h-4 w-4"/>Resume Template</Label>
+           <div className="grid w-full gap-1.5">
+            <Label htmlFor="role-select" className="flex items-center gap-2"><Briefcase className="h-4 w-4"/>Select a Role</Label>
             <Select onValueChange={handleTemplateChange} defaultValue="default">
-              <SelectTrigger id="template-select">
-                <SelectValue placeholder="Select a template" />
+              <SelectTrigger id="role-select">
+                <SelectValue placeholder="Select a role" />
               </SelectTrigger>
               <SelectContent>
                 {templates.map(template => (
@@ -75,7 +78,7 @@ export default function EditorPanel({
             <Label htmlFor="job-description">Job Description</Label>
             <Textarea
               id="job-description"
-              placeholder="Paste the job description here..."
+              placeholder="The job description for the role you're applying for will appear here."
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               className="min-h-[200px] text-sm"
