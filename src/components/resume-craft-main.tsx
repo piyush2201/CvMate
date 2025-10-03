@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef } from 'react';
 import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -26,10 +26,10 @@ export default function ResumeCraftMain() {
   const [_, setForceRender] = useState(0);
 
 
-  const handleReload = useCallback(() => {
+  const handleReload = () => {
     // Toggling a state variable is a common way to force a re-render of a component and its children.
     setForceRender(c => c + 1);
-  }, []);
+  };
 
   const handleDownload = async () => {
     if (!resumePreviewForDownload.current) return;
