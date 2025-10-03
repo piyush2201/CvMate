@@ -30,15 +30,33 @@ import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 const converter = new showdown.Converter();
 
 const LinkEditor = ({ editor }: { editor: any }) => {
-  const [url, setUrl] = useState(editor.getAttributes('link').href);
+  const [url, setUrl] = useState(editor.getAttributes('link').href || '');
+  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 
-  const handleSetLink = () => {
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
-  };
 
-  const handleRemoveLink = () => {
+  const handleSetLink = useCallback(() => {
+    if (url) {
+      editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+    } else {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run();
+    }
+     // Manually close popover
+    const trigger = document.getElementById('link-popover-trigger');
+    trigger?.click();
+
+  }, [editor, url]);
+
+  const handleRemoveLink = useCallback(() => {
     editor.chain().focus().extendMarkRange('link').unsetLink().run();
-  };
+    const trigger = document.getElementById('link-popover-trigger');
+    trigger?.click();
+  }, [editor]);
+  
+  // Update URL state when selection changes
+  useEffect(() => {
+    setUrl(editor.getAttributes('link').href || '');
+  }, [editor, editor.state.selection]);
+
 
   return (
     <div className="flex flex-col gap-2 p-2 bg-background rounded-md shadow-lg border w-64">
@@ -48,10 +66,8 @@ const LinkEditor = ({ editor }: { editor: any }) => {
         onChange={(e) => setUrl(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
+             e.preventDefault();
             handleSetLink();
-            // This is a bit of a hack to close the popover.
-            // In a more complex app, you might use a state management solution.
-            (e.target as HTMLElement).closest('[data-radix-popover-content-wrapper]')?.previousElementSibling?.click();
           }
         }}
         placeholder="https://example.com"
@@ -60,13 +76,15 @@ const LinkEditor = ({ editor }: { editor: any }) => {
       <div className="flex items-center gap-2">
          <Button onClick={handleSetLink} size="sm" className="flex-1">Set Link</Button>
       </div>
-      <Separator />
-       <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 rounded-md hover:bg-accent text-sm">
-          <ExternalLink className="h-4 w-4" /> Go to page
-        </a>
-      <Button onClick={handleRemoveLink} variant="ghost" size="sm" className="flex items-center gap-2 justify-start p-2 h-auto">
-        <Unlink className="h-4 w-4" /> Remove link
-      </Button>
+      {url && <>
+        <Separator />
+        <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 rounded-md hover:bg-accent text-sm">
+            <ExternalLink className="h-4 w-4" /> Go to page
+          </a>
+        <Button onClick={handleRemoveLink} variant="ghost" size="sm" className="flex items-center gap-2 justify-start p-2 h-auto">
+          <Unlink className="h-4 w-4" /> Remove link
+        </Button>
+      </>}
     </div>
   );
 };
@@ -76,26 +94,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
   if (!editor) {
     return null;
   }
-
-  const setLink = useCallback(() => {
-    const previousUrl = editor.getAttributes('link').href;
-    const url = window.prompt('URL', previousUrl);
-
-    // cancelled
-    if (url === null) {
-      return;
-    }
-
-    // empty
-    if (url === '') {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run();
-      return;
-    }
-
-    // update link
-    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
-  }, [editor]);
-
+  
   return (
     <div className="flex items-center gap-1 border border-input rounded-t-md p-2 bg-transparent flex-wrap">
       <Toggle
@@ -119,13 +118,18 @@ const MenuBar = ({ editor }: { editor: any }) => {
       >
         <Strikethrough className="h-4 w-4" />
       </Toggle>
-      <Toggle
-        size="sm"
-        pressed={editor.isActive('link')}
-        onPressedChange={setLink}
-      >
-        <LinkIcon className="h-4 w-4" />
-      </Toggle>
+
+       <Popover>
+        <PopoverTrigger asChild>
+          <Toggle size="sm" pressed={editor.isActive('link')} id="link-popover-trigger">
+            <LinkIcon className="h-4 w-4" />
+          </Toggle>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start">
+          <LinkEditor editor={editor} />
+        </PopoverContent>
+      </Popover>
+
       <Separator orientation="vertical" className="h-8 mx-1" />
       <Toggle
         size="sm"
@@ -232,7 +236,14 @@ const RichTextEditor = ({
   return (
     <div>
       <MenuBar editor={editor} />
-      {editor && <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }} shouldShow={({ editor }) => editor.isActive('link') }>
+       {editor && <BubbleMenu 
+        editor={editor} 
+        tippyOptions={{ duration: 100 }} 
+        shouldShow={({ editor, from, to }) => {
+          // Only show the bubble menu for links, and not when the selection is empty.
+          return from !== to && editor.isActive('link');
+        }}
+       >
          <LinkEditor editor={editor} />
       </BubbleMenu>}
       <EditorContent editor={editor} />
