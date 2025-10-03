@@ -4,59 +4,55 @@ export const templates = [
       id: 'piyush',
       name: 'Piyush\'s Resume',
       jobDescription: ``,
-      data: `PIYUSH SONKAR
-+91 8853037793 | piyushsonkar2201@gmail.com | Narhi, Lucknow 226001 | linkedin.com/in/piyush-sonkar | github.com/piyush2201
+      data: `JOHN DOE
+(123) 456-7890 | john.doe@example.com | San Francisco, CA | linkedin.com/in/johndoe | github.com/johndoe
 
 ## Education
-### Bachelor of Science in Computer Science and Engineering | Nov. 2022 - June 2026
-#### Babu Banarasi Das Northern India Institute Of Technology | Lucknow, Uttar Pradesh
-### Intermediate | April-2022
-#### Christ Church College | Lucknow, Uttar Pradesh
-### High School | March-2020
-#### Christ Church College | Lucknow, Uttar Pradesh
+### Bachelor of Science in Computer Science | Sept. 2020 - May 2024
+#### State University | Anytown, USA
+### High School Diploma | June 2020
+#### City High School | Anytown, USA
 
 ## Relevant Coursework
-* Data Structures, Software Methodology, Algorithms Analysis, Database Management, Artificial Intelligence, Internet Technology, Systems Programming, Computer Architecture
+* Data Structures, Algorithms, Web Development, Database Systems, Operating Systems, Computer Networks
 
 ## Experience
-### Software Engineer Intern | May 2025 - November 2025
-#### Lernovate Enterprises ltd. | Lucknow, Uttar Pradesh
-* Developed a service to automatically perform a set of unit tests daily on a product in development in order to decrease time needed for team members to identify and fix bugs/issues.
-* Incorporated scripts using Python and PowerShell to aggregate XML test results into an organized format and to load the latest build code onto the hardware, so that daily testing can be performed.
-* Utilized Jenkins to provide a continuous integration service in order to automate the entire process of loading the latest build code and test files, running the tests, and generating a report of the results once per day.
-* Explored ways to visualize and send a daily report of test results to team members using HTML, Javascript, and CSS.
-### Azure Cloud Computing Intern | March 2024 - June 2024
-#### Embrizon Technologies | Hyderabad, Telangana
-* Managed and deployed applications on Azure App Service and Azure Functions.
-* Developed and maintained CI/CD pipelines using Azure DevOps to automate application deployments.
-* Configured and secured Azure Virtual Networks and Network Security Groups for enterprise applications.
-* Implemented Infrastructure as Code (IaC) using ARM templates to provision and manage Azure resources efficiently.
+### Software Engineer Intern | June 2023 - Aug. 2023
+#### Tech Corp | Silicon Valley, CA
+* Developed and tested new features for a customer-facing web application using React and Node.js.
+* Collaborated with a team of engineers to design and implement a new microservice.
+* Wrote unit and integration tests to ensure code quality and reliability.
+* Participated in daily stand-ups and sprint planning meetings.
+### Cloud Intern | June 2022 - Aug. 2022
+#### Innovate Inc. | Remote
+* Gained experience with cloud computing concepts and services on AWS.
+* Assisted in deploying and managing applications on EC2 instances.
+* Learned about Infrastructure as Code (IaC) using Terraform.
 
 ## Projects
-### Gyan-Bot Personal AI assistant | Febuarary 2025
-#### Next.js, React, Typescript, Tailwind CSS, Genkit
-* Developed a full-stack AI chatbot with Next.js, featuring real-time translation and document analysis.
-* Integrated Google's Gemini models using Genkit to power multi-lingual, context-aware AI conversations.
-* Built a responsive UI with ShadCN/Tailwind and managed complex state with modern React Hooks.
-* Engineered a persistent multi-chat history and internationalization system for a seamless user experience.
-### CodeJutsu- Coding Platform | September 2025
-#### TypeScript, Next.js, React, Tailwind CSS, Genkit, WebRTC
-* Developed an AI-powered web IDE with real-time code execution and video pair programming.
-* Built a Next.js coding platform with Genkit AI assistance and WebRTC-based collaboration.
-* Engineered a multi-language code editor featuring AI-driven code generation and history naming.
-* Created a responsive web IDE with AI coding tools, session history, and live video chat.
+### Personal Portfolio Website | Jan. 2023 - Feb. 2023
+#### Next.js, React, Typescript, Tailwind CSS
+* Developed a personal portfolio website to showcase my projects and skills.
+* Implemented a blog section with Markdown support and static site generation for optimal performance.
+* Deployed the website on Vercel with a CI/CD pipeline.
+### E-commerce Platform | Sept. 2023 - Dec. 2023
+#### TypeScript, Next.js, React, Tailwind CSS, PostgreSQL
+* Built a full-stack e-commerce platform with features like product catalog, shopping cart, and checkout.
+* Designed and implemented a RESTful API using Next.js API routes.
+* Integrated with Stripe for payment processing.
 
 ## Technical Skills
-* Languages: Python, Java, C, HTML/CSS, JavaScript, SQL, Node.js, Express, TypeScript, Go, Rust
-* Developer Tools: Git, Jira, Docker, Kubernetes, VS Code, Eclipse, Google Cloud Platform, Android Studio, Postman, DBeaver
-* Technologies/Frameworks: Linux, Jenkins, GitHub, JUnit, WordPress
+* Languages: JavaScript (ES6+), TypeScript, Python, HTML/CSS, SQL
+* Frameworks: React, Node.js, Express.js, Next.js
+* Databases: PostgreSQL, MongoDB, Redis
+* Developer Tools: Git, Docker, VS Code, Postman, Jira
+* Cloud: AWS (EC2, S3, RDS), Vercel
 
 ## Leadership / Extracurricular
-### Projects & Leadership | Spring 2023 - Present
-#### BBDNIIT, LKO.
-* Led a 5-member team using Agile methods to deliver a major software project 2 weeks early.
-* As Coding Club President, mentored 20+ members and grew club participation by 40%.
-* Captained the Google Solution Challenge team, leading 4 peers from concept to final submission.
+### Coding Club President | Sept. 2022 - May 2023
+#### State University
+* Led weekly meetings and workshops for over 50 members.
+* Organized and hosted a university-wide hackathon.
 `
     },
     {
