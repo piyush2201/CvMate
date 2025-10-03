@@ -3,6 +3,7 @@
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
+import Link from '@tiptap/extension-link';
 import {
   Bold,
   Italic,
@@ -14,10 +15,11 @@ import {
   ListOrdered,
   Undo,
   Redo,
+  Link as LinkIcon,
 } from 'lucide-react';
 import { Toggle } from './ui/toggle';
 import { Separator } from './ui/separator';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import showdown from 'showdown';
 
 const converter = new showdown.Converter();
@@ -26,6 +28,25 @@ const MenuBar = ({ editor }: { editor: any }) => {
   if (!editor) {
     return null;
   }
+
+  const setLink = useCallback(() => {
+    const previousUrl = editor.getAttributes('link').href;
+    const url = window.prompt('URL', previousUrl);
+
+    // cancelled
+    if (url === null) {
+      return;
+    }
+
+    // empty
+    if (url === '') {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run();
+      return;
+    }
+
+    // update link
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+  }, [editor]);
 
   return (
     <div className="flex items-center gap-1 border border-input rounded-t-md p-2 bg-transparent flex-wrap">
@@ -49,6 +70,13 @@ const MenuBar = ({ editor }: { editor: any }) => {
         onPressedChange={() => editor.chain().focus().toggleStrike().run()}
       >
         <Strikethrough className="h-4 w-4" />
+      </Toggle>
+      <Toggle
+        size="sm"
+        pressed={editor.isActive('link')}
+        onPressedChange={setLink}
+      >
+        <LinkIcon className="h-4 w-4" />
       </Toggle>
       <Separator orientation="vertical" className="h-8 mx-1" />
       <Toggle
@@ -125,6 +153,9 @@ const RichTextEditor = ({
       Placeholder.configure({
         placeholder:
           'Paste your resume here or select a role to start...',
+      }),
+      Link.configure({
+        openOnClick: false,
       }),
     ],
     content: converter.makeHtml(content),
