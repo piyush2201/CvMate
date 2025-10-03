@@ -5,7 +5,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User } from 'lucide-react';
+import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User, X } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -123,6 +123,14 @@ export default function EditorPanel({
     }
   };
 
+  const handleRemovePhoto = () => {
+    setProfilePicture(null);
+    toast({
+      title: 'Photo Removed',
+      description: 'Your profile picture has been removed.',
+    });
+  };
+
   const triggerFileSelect = () => fileInputRef.current?.click();
   const triggerPhotoSelect = () => photoInputRef.current?.click();
 
@@ -170,7 +178,7 @@ export default function EditorPanel({
            </div>
 
            <div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <input
                     type="file"
                     ref={photoInputRef}
@@ -178,9 +186,13 @@ export default function EditorPanel({
                     className="hidden"
                     accept="image/png, image/jpeg, image/jpg"
                 />
-                <Button onClick={triggerPhotoSelect} variant="outline">
+                <Button onClick={triggerPhotoSelect} variant="outline" className="sm:col-span-1">
                     <User className="mr-2 h-4 w-4" />
                     Upload Photo
+                </Button>
+                <Button onClick={handleRemovePhoto} variant="outline" className="sm:col-span-1">
+                    <X className="mr-2 h-4 w-4" />
+                    Remove Photo
                 </Button>
 
                 <input
@@ -191,7 +203,7 @@ export default function EditorPanel({
                     accept=".txt,.md,.pdf,.docx,.jpg,.jpeg,.png"
                     disabled={isParsing}
                 />
-                <Button onClick={triggerFileSelect} disabled={isParsing} variant="outline">
+                <Button onClick={triggerFileSelect} disabled={isParsing} variant="outline" className="sm:col-span-1">
                     {isParsing ? (
                     <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
