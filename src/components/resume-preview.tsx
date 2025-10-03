@@ -8,6 +8,7 @@ import ResumePreviewMinimalist from './templates/resume-preview-minimalist';
 import ResumePreviewTechnical from './templates/resume-preview-technical';
 import ResumePreviewChronological from './templates/resume-preview-chronological';
 import { Skeleton } from './ui/skeleton';
+import { cn } from '@/lib/utils';
 
 type ResumePreviewProps = {
   resumeText: string; // This is html
@@ -19,10 +20,19 @@ type ResumePreviewProps = {
 const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
   ({ resumeText, template = 'classic', profilePicture, forceRender = 0 }, ref) => {
     const [isClient, setIsClient] = useState(false);
+    const [isAnimating, setIsAnimating] = useState(false);
 
     useEffect(() => {
       setIsClient(true);
     }, []);
+
+    useEffect(() => {
+      if (forceRender > 0) {
+        setIsAnimating(true);
+        const timer = setTimeout(() => setIsAnimating(false), 500); // Animation duration
+        return () => clearTimeout(timer);
+      }
+    }, [forceRender]);
 
     const parsedResume = useMemo(() => {
       // Only run parser on the client-side
@@ -69,7 +79,10 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
     }
 
     return (
-      <div ref={ref} className="bg-background not-prose">
+      <div
+        ref={ref}
+        className={cn('bg-background not-prose', isAnimating && 'animate-pulse-once')}
+      >
         {renderTemplate()}
       </div>
     );
