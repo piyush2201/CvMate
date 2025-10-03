@@ -18,10 +18,14 @@ const renderContactInfo = (contactLines: string[]) => {
           else if (line.match(/(\w+\s*,\s*\w+)|(\w+\s+\w+)/)) icon = <MapPin className="w-3 h-3 mr-1.5" />;
           else icon = <Globe className="w-3 h-3 mr-1.5" />;
 
+          if (line.trim().startsWith('<a')) {
+            return <span key={index} className="flex items-center" dangerouslySetInnerHTML={{ __html: line.replace(/<a/g, '<a class="flex items-center hover:text-primary transition-colors"') }} />;
+          }
+
           return (
             <a href={line.startsWith('http') || line.includes('@') ? (line.includes('@') ? `mailto:${line}` : line) : '#'} target="_blank" rel="noopener noreferrer" key={index} className="flex items-center hover:text-primary transition-colors">
               {icon}
-              {line}
+              <span dangerouslySetInnerHTML={{ __html: line }} />
             </a>
           );
         })}
@@ -45,7 +49,7 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewP
                     <Image src={profilePicture} alt={parsedResume.name} layout="fill" objectFit="cover" />
                 </div>
             )}
-            <h1 className="text-3xl font-bold tracking-tighter text-gray-900">{parsedResume.name}</h1>
+            <h1 className="text-3xl font-bold tracking-tighter text-gray-900" dangerouslySetInnerHTML={{ __html: parsedResume.name }}></h1>
           </div>
           {parsedResume.contactInfo.length > 0 && 
             <div className="mb-6 space-y-2">
@@ -59,9 +63,8 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewP
              <div className="mb-6 space-y-2">
                 <h2 className="font-headline text-primary text-sm font-bold tracking-wider">SKILLS</h2>
                 <div className="flex flex-wrap gap-2">
-                    {skillsSection.items.flatMap(item => typeof item === 'string' ? item.split(',').map(s=>s.trim()) : item.title).map((skill, i) => (
-                        <span key={i} className="bg-gray-200 text-gray-700 text-xs font-medium px-2 py-1 rounded">
-                            {skill}
+                    {skillsSection.items.flatMap(item => typeof item === 'string' ? item.split(',').map(s=>s.trim()) : [item.title]).map((skill, i) => (
+                        <span key={i} className="bg-gray-200 text-gray-700 text-xs font-medium px-2 py-1 rounded" dangerouslySetInnerHTML={{ __html: skill }}>
                         </span>
                     ))}
                 </div>
@@ -73,27 +76,26 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewP
         <div className="col-span-2">
           {otherSections.map((section, index) => (
             <div key={index} className="mb-5">
-              <h2 className="font-headline text-primary text-base font-bold tracking-wider mb-2">
-                {section.title.toUpperCase()}
+              <h2 className="font-headline text-primary text-base font-bold tracking-wider mb-2" dangerouslySetInnerHTML={{ __html: section.title.toUpperCase() }}>
               </h2>
               <div className="space-y-3">
                 {section.items.map((item, itemIndex) => {
                   if (typeof item === 'string') {
-                    return <p key={itemIndex} className="text-gray-600 text-sm leading-relaxed">{item}</p>;
+                    return <p key={itemIndex} className="text-gray-600 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: item }}></p>;
                   }
                   return (
                     <div key={itemIndex}>
                       <div className="flex justify-between items-baseline">
-                        <h3 className="font-semibold text-base">{item.title}</h3>
-                        {item.dateRange && <p className="text-xs font-mono text-gray-500">{item.dateRange}</p>}
+                        <h3 className="font-semibold text-base" dangerouslySetInnerHTML={{ __html: item.title }}></h3>
+                        {item.dateRange && <p className="text-xs font-mono text-gray-500" dangerouslySetInnerHTML={{ __html: item.dateRange }}></p>}
                       </div>
-                      {item.subtitle && <h4 className="font-medium text-gray-600 italic -mt-1">{item.subtitle}</h4>}
+                      {item.subtitle && <h4 className="font-medium text-gray-600 italic -mt-1" dangerouslySetInnerHTML={{ __html: item.subtitle }}></h4>}
                       {item.points && item.points.length > 0 && (
                         <ul className="mt-1 space-y-1 text-gray-700">
                           {item.points.map((point, pointIndex) => (
                             <li key={pointIndex} className="flex items-start">
                                 <span className="text-primary mr-2 mt-1">&#9656;</span>
-                                <span>{point}</span>
+                                <span dangerouslySetInnerHTML={{ __html: point }}></span>
                             </li>
                           ))}
                         </ul>

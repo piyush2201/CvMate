@@ -19,18 +19,17 @@ const renderContactInfo = (contactLines: string[]) => {
         else if (lowerLine.match(/(\w+\s*,\s*\w+)|(\w+\s+\w+)/)) icon = <MapPin className="w-3 h-3 mr-1.5" />;
         else icon = <Globe className="w-3 h-3 mr-1.5" />;
 
+        if (line.trim().startsWith('<a')) {
+          return <span key={index} className="flex items-center" dangerouslySetInnerHTML={{ __html: line.replace(/<a/g, '<a class="flex items-center hover:text-primary"') }} />;
+        }
+
         const isLink = lowerLine.startsWith('http') || lowerLine.includes('@') || lowerLine.includes('linkedin.com') || lowerLine.includes('github.com');
         const href = isLink ? (lowerLine.includes('@') ? `mailto:${line}` : (!lowerLine.startsWith('http') ? `https://${line}` : line)) : '#';
-
-        // Use dangerouslySetInnerHTML to render the link if it's already an <a> tag
-        if (line.trim().startsWith('<a')) {
-          return <span key={index} className="flex items-center" dangerouslySetInnerHTML={{ __html: line }} />;
-        }
 
         return (
           <a href={href} target="_blank" rel="noopener noreferrer" key={index} className="flex items-center hover:text-primary">
             {icon}
-            {line.replace(/https?:\/\//, '')}
+            <span dangerouslySetInnerHTML={{ __html: line.replace(/https?:\/\//, '') }} />
           </a>
         );
       })}
