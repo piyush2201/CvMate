@@ -4,6 +4,7 @@ import { Mail, Phone, Linkedin, MapPin, Globe, Github } from 'lucide-react';
 
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
+  onSectionClick: (sectionTitle: string) => void;
 };
 
 const renderContactInfo = (contactLines: string[]) => {
@@ -38,7 +39,7 @@ const renderContactInfo = (contactLines: string[]) => {
 };
 
 
-const ResumePreviewChronological = ({ parsedResume }: ResumePreviewProps) => {
+const ResumePreviewChronological = ({ parsedResume, onSectionClick }: ResumePreviewProps) => {
   return (
     <div className="bg-white p-8 shadow-lg aspect-[210/297] w-full text-gray-800 font-sans text-[10pt] leading-normal">
       <div className="text-center mb-4">
@@ -55,7 +56,11 @@ const ResumePreviewChronological = ({ parsedResume }: ResumePreviewProps) => {
         const isSkills = section.title.toLowerCase().includes('technical skills');
         return (
             <div key={index} className="mb-3">
-            <h2 className="text-sm font-bold text-gray-800 border-b border-gray-400 pb-0.5 mb-2 uppercase tracking-wider" dangerouslySetInnerHTML={{ __html: section.title }}>
+            <h2 
+              className="text-sm font-bold text-gray-800 border-b border-gray-400 pb-0.5 mb-2 uppercase tracking-wider cursor-pointer hover:text-primary"
+              dangerouslySetInnerHTML={{ __html: section.title }}
+              onClick={() => onSectionClick(section.title)}
+            >
             </h2>
             <div className="space-y-2 text-sm">
                 {isCoursework ? (

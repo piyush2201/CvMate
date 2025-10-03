@@ -5,6 +5,7 @@ import { useEditor, EditorContent, BubbleMenu } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Link from '@tiptap/extension-link';
+import Heading from '@tiptap/extension-heading';
 import {
   Bold,
   Italic,
@@ -25,6 +26,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+
 
 const LinkEditor = ({ editor }: { editor: any }) => {
   const [url, setUrl] = useState(editor.getAttributes('link').href || '');
@@ -193,16 +195,25 @@ const RichTextEditor = ({
           keepMarks: true,
           keepAttributes: false,
         },
-        heading: {
-            levels: [2, 3, 4],
-        },
-        // Convert markdown to HTML on paste
-        clipboard: {
-            parseOptions: {
-                preserveWhitespace: 'full'
-            }
-        }
+        heading: false, // Disable StarterKit's heading to use our own with IDs
       }),
+      Heading.extend({
+        addAttributes() {
+          return {
+            ...this.parent?.(),
+            id: {
+              default: null,
+              parseHTML: element => element.getAttribute('id'),
+              renderHTML: attributes => {
+                if (!attributes.id) {
+                  return {}
+                }
+                return { id: attributes.id }
+              },
+            },
+          }
+        }
+      }).configure({ levels: [1, 2, 3, 4] }),
       Placeholder.configure({
         placeholder:
           'Paste your resume here or select a role to start...',
@@ -223,13 +234,51 @@ const RichTextEditor = ({
     onUpdate({ editor }) {
       onChange(editor.getHTML());
     },
+    onCreate({ editor }) {
+      // Add IDs to H2s on creation
+      const transaction = editor.state.tr;
+      editor.state.doc.forEach((node, pos) => {
+        if (node.type.name === 'heading' && node.attrs.level === 2) {
+          const id = `section-${node.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+          if (node.attrs.id !== id) {
+            transaction.setNodeMarkup(pos, undefined, { ...node.attrs, id });
+          }
+        }
+      });
+      transaction.setMeta('addToHistory', false);
+      editor.view.dispatch(transaction);
+    },
   });
+
+  useEffect(() => {
+    if (editor) {
+      const handleTransaction = () => {
+        const transaction = editor.state.tr;
+        let modified = false;
+        editor.state.doc.forEach((node, pos) => {
+            if (node.type.name === 'heading' && node.attrs.level === 2) {
+                const id = `section-${node.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+                if (node.attrs.id !== id) {
+                    transaction.setNodeMarkup(pos, undefined, { ...node.attrs, id });
+                    modified = true;
+                }
+            }
+        });
+        if (modified) {
+            transaction.setMeta('addToHistory', false);
+            editor.view.dispatch(transaction);
+        }
+      }
+      editor.on('transaction', handleTransaction);
+      return () => editor.off('transaction', handleTransaction);
+    }
+  }, [editor]);
 
   // This effect ensures that if the content prop changes from the outside
   // (e.g., loading a template), the editor's content is updated.
   // It prevents a feedback loop by checking if the content is truly different.
   useEffect(() => {
-    if (editor) {
+    if (editor && editor.isEditable) {
       const editorContent = editor.getHTML();
       if (editorContent !== content) {
         editor.commands.setContent(content, false); // `false` means don't emit an update event

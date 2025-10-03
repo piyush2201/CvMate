@@ -3,6 +3,7 @@ import { Mail, Phone, Linkedin, MapPin, Globe } from 'lucide-react';
 
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
+  onSectionClick: (sectionTitle: string) => void;
 };
 
 const renderContactInfo = (contactLines: string[]) => {
@@ -31,7 +32,7 @@ const renderContactInfo = (contactLines: string[]) => {
   );
 };
 
-const ResumePreviewModern = ({ parsedResume }: ResumePreviewProps) => {
+const ResumePreviewModern = ({ parsedResume, onSectionClick }: ResumePreviewProps) => {
   return (
     <div className="bg-white p-8 shadow-lg aspect-[210/297] w-full text-gray-800 font-sans">
       <header className="flex items-center justify-between border-b-4 border-primary pb-4 mb-6">
@@ -50,7 +51,11 @@ const ResumePreviewModern = ({ parsedResume }: ResumePreviewProps) => {
         <div className="col-span-2">
             {parsedResume.sections.filter(s => !['skills', 'education'].includes(s.title.toLowerCase())).map((section, index) => (
                 <div key={index} className="mb-6">
-                <h2 className="text-sm font-bold text-primary uppercase tracking-widest mb-3" dangerouslySetInnerHTML={{ __html: section.title }}>
+                <h2 
+                  className="text-sm font-bold text-primary uppercase tracking-widest mb-3 cursor-pointer hover:text-blue-700"
+                  onClick={() => onSectionClick(section.title)}
+                  dangerouslySetInnerHTML={{ __html: section.title }}
+                >
                 </h2>
                 <div className="space-y-4 text-sm">
                     {section.items.map((item, itemIndex) => {
@@ -81,7 +86,11 @@ const ResumePreviewModern = ({ parsedResume }: ResumePreviewProps) => {
         <div className="col-span-1">
              {parsedResume.sections.filter(s => ['skills', 'education'].includes(s.title.toLowerCase())).map((section, index) => (
                 <div key={index} className="mb-6">
-                <h2 className="text-sm font-bold text-primary uppercase tracking-widest mb-3" dangerouslySetInnerHTML={{ __html: section.title }}>
+                <h2 
+                  className="text-sm font-bold text-primary uppercase tracking-widest mb-3 cursor-pointer hover:text-blue-700"
+                  onClick={() => onSectionClick(section.title)}
+                  dangerouslySetInnerHTML={{ __html: section.title }}
+                >
                 </h2>
                 <div className="space-y-3 text-sm">
                     {section.items.map((item, itemIndex) => {

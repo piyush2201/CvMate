@@ -5,6 +5,7 @@ import Image from 'next/image';
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
   profilePicture: string | null;
+  onSectionClick: (sectionTitle: string) => void;
 };
 
 const renderContactInfo = (contactLines: string[]) => {
@@ -33,7 +34,7 @@ const renderContactInfo = (contactLines: string[]) => {
   );
 };
 
-const ResumePreviewCreative = ({ parsedResume, profilePicture }: ResumePreviewProps) => {
+const ResumePreviewCreative = ({ parsedResume, profilePicture, onSectionClick }: ResumePreviewProps) => {
   const summarySection = parsedResume.sections.find(s => s.title.toLowerCase() === 'professional summary');
   const otherSections = parsedResume.sections.filter(s => s.title.toLowerCase() !== 'professional summary');
 
@@ -60,7 +61,11 @@ const ResumePreviewCreative = ({ parsedResume, profilePicture }: ResumePreviewPr
         <div className="mt-8 flex-grow">
             {summarySection && (
                 <div className="mb-6">
-                    <h2 className="text-lg font-bold text-primary uppercase tracking-wider border-b-2 border-primary pb-1 mb-2">About Me</h2>
+                    <h2 
+                      className="text-lg font-bold text-primary uppercase tracking-wider border-b-2 border-primary pb-1 mb-2 cursor-pointer hover:text-cyan-300"
+                      onClick={() => onSectionClick(summarySection.title)}
+                      dangerouslySetInnerHTML={{ __html: summarySection.title }}
+                    ></h2>
                     <p className="text-gray-300 text-xs" dangerouslySetInnerHTML={{ __html: summarySection.items.map(item => typeof item === 'string' ? item : '').join(' ') }}>
                     </p>
                 </div>
@@ -72,7 +77,11 @@ const ResumePreviewCreative = ({ parsedResume, profilePicture }: ResumePreviewPr
       <div className="w-2/3 p-6 bg-gray-50 overflow-y-auto">
         {otherSections.map((section, index) => (
           <div key={index} className="mb-5">
-            <h2 className="text-xl font-extrabold text-gray-800 border-b-2 border-gray-300 pb-1 mb-3 uppercase tracking-wide" dangerouslySetInnerHTML={{ __html: section.title }}>
+            <h2 
+              className="text-xl font-extrabold text-gray-800 border-b-2 border-gray-300 pb-1 mb-3 uppercase tracking-wide cursor-pointer hover:text-primary"
+              onClick={() => onSectionClick(section.title)}
+              dangerouslySetInnerHTML={{ __html: section.title }}
+            >
             </h2>
             <div className="space-y-4 text-gray-700">
               {section.items.map((item, itemIndex) => {

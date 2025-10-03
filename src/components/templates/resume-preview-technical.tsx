@@ -5,6 +5,7 @@ import Image from 'next/image';
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
   profilePicture: string | null;
+  onSectionClick: (sectionTitle: string) => void;
 };
 
 const renderContactInfo = (contactLines: string[]) => {
@@ -34,7 +35,7 @@ const renderContactInfo = (contactLines: string[]) => {
   };
 
 
-const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewProps) => {
+const ResumePreviewTechnical = ({ parsedResume, profilePicture, onSectionClick }: ResumePreviewProps) => {
   const skillsSection = parsedResume.sections.find(s => s.title.toLowerCase() === 'skills');
   const otherSections = parsedResume.sections.filter(s => s.title.toLowerCase() !== 'skills');
 
@@ -53,7 +54,7 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewP
           </div>
           {parsedResume.contactInfo.length > 0 && 
             <div className="mb-6 space-y-2">
-                <h2 className="font-headline text-primary text-sm font-bold tracking-wider">CONTACT</h2>
+                <h2 className="font-headline text-primary text-sm font-bold tracking-wider cursor-pointer hover:text-blue-700" onClick={() => onSectionClick('Contact')}>CONTACT</h2>
                 <div className="text-gray-600">
                     {renderContactInfo(parsedResume.contactInfo)}
                 </div>
@@ -61,7 +62,10 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewP
           }
           {skillsSection && (
              <div className="mb-6 space-y-2">
-                <h2 className="font-headline text-primary text-sm font-bold tracking-wider">SKILLS</h2>
+                <h2 
+                  className="font-headline text-primary text-sm font-bold tracking-wider cursor-pointer hover:text-blue-700"
+                  onClick={() => onSectionClick(skillsSection.title)}
+                >SKILLS</h2>
                 <div className="flex flex-wrap gap-2">
                     {skillsSection.items.flatMap(item => typeof item === 'string' ? item.split(',').map(s=>s.trim()) : [item.title]).map((skill, i) => (
                         <span key={i} className="bg-gray-200 text-gray-700 text-xs font-medium px-2 py-1 rounded" dangerouslySetInnerHTML={{ __html: skill }}>
@@ -76,7 +80,11 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewP
         <div className="col-span-2">
           {otherSections.map((section, index) => (
             <div key={index} className="mb-5">
-              <h2 className="font-headline text-primary text-base font-bold tracking-wider mb-2" dangerouslySetInnerHTML={{ __html: section.title.toUpperCase() }}>
+              <h2 
+                className="font-headline text-primary text-base font-bold tracking-wider mb-2 cursor-pointer hover:text-blue-700"
+                onClick={() => onSectionClick(section.title)}
+                dangerouslySetInnerHTML={{ __html: section.title.toUpperCase() }}
+              >
               </h2>
               <div className="space-y-3">
                 {section.items.map((item, itemIndex) => {

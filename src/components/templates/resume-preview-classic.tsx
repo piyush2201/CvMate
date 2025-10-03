@@ -3,6 +3,7 @@ import { Mail, Phone, Linkedin, MapPin, Globe } from 'lucide-react';
 
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
+  onSectionClick: (sectionTitle: string) => void;
 };
 
 const renderContactInfo = (contactLines: string[]) => {
@@ -32,7 +33,7 @@ const renderContactInfo = (contactLines: string[]) => {
   };
 
 
-const ResumePreviewClassic = ({ parsedResume }: ResumePreviewProps) => {
+const ResumePreviewClassic = ({ parsedResume, onSectionClick }: ResumePreviewProps) => {
   return (
     <div className="bg-white p-8 shadow-lg aspect-[210/297] w-full text-gray-800 font-serif">
       <div className="text-center mb-6">
@@ -46,7 +47,11 @@ const ResumePreviewClassic = ({ parsedResume }: ResumePreviewProps) => {
       
       {parsedResume.sections.map((section, index) => (
         <div key={index} className="mb-4">
-          <h2 className="text-lg font-bold text-primary border-b-2 border-primary pb-1 mb-2 uppercase tracking-widest" dangerouslySetInnerHTML={{ __html: section.title }}>
+          <h2 
+            className="text-lg font-bold text-primary border-b-2 border-primary pb-1 mb-2 uppercase tracking-widest cursor-pointer hover:text-blue-700"
+            dangerouslySetInnerHTML={{ __html: section.title }}
+            onClick={() => onSectionClick(section.title)}
+          >
           </h2>
           <div className="space-y-3 text-sm">
             {section.items.map((item, itemIndex) => {
