@@ -30,11 +30,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  webpack: (config, { isServer }) => {
-    // This is required to make 'mammoth' and 'pdf-parse' work in a serverless environment
+   webpack: (config, { isServer }) => {
+    // This is required to make 'mammoth' work in a serverless environment
     if (isServer) {
         config.externals.push('mammoth');
-        config.externals.push('pdf-parse');
     }
     return config
   }
