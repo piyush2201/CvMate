@@ -1,3 +1,4 @@
+
 import { useMemo, forwardRef, useEffect, useState, useCallback } from 'react';
 import { parseResumeText, ParsedResume } from '@/lib/resume-parser-client';
 import ResumePreviewClassic from './templates/resume-preview-classic';
