@@ -24,18 +24,18 @@ export default function ResumeCraftMain() {
   const [isDownloading, setIsDownloading] = useState(false);
 
   const handleDownload = async () => {
-    if (!resumePreviewRef.current) return;
+    if (!resumePreviewForDownload.current) return;
     setIsDownloading(true);
 
     try {
-       // Temporarily remove shadow for capture
-      const previewElement = resumePreviewRef.current.firstChild as HTMLElement;
+      // Temporarily remove shadow for capture
+      const previewElement = resumePreviewForDownload.current.firstChild as HTMLElement;
       if (previewElement) {
         previewElement.style.boxShadow = 'none';
       }
 
       const canvas = await html2canvas(resumePreviewForDownload.current, {
-        scale: 3, // Increased scale for better quality
+        scale: 2, // Use a reasonable scale for quality
         useCORS: true,
         logging: false,
         width: resumePreviewForDownload.current.offsetWidth,
@@ -44,12 +44,13 @@ export default function ResumeCraftMain() {
         windowHeight: resumePreviewForDownload.current.scrollHeight,
       });
 
-       // Restore shadow after capture
+      // Restore shadow after capture
       if (previewElement) {
         previewElement.style.boxShadow = '';
       }
 
-      const imgData = canvas.toDataURL('image/png', 1.0);
+      // Use JPEG for better compression
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
       
       const pdf = new jsPDF({
         orientation: 'portrait',
@@ -67,8 +68,7 @@ export default function ResumeCraftMain() {
       let finalWidth = pdfWidth;
       let finalHeight = pdfWidth * ratio;
 
-      // If the content is taller than one page, we need to handle it.
-      // For simplicity, this implementation will scale to fit one page.
+      // If the content is taller than one page, scale to fit.
       if (finalHeight > pdfHeight) {
           finalHeight = pdfHeight;
           finalWidth = pdfHeight / ratio;
@@ -76,7 +76,7 @@ export default function ResumeCraftMain() {
       
       const x = (pdfWidth - finalWidth) / 2;
 
-      pdf.addImage(imgData, 'PNG', x, 0, finalWidth, finalHeight);
+      pdf.addImage(imgData, 'JPEG', x, 0, finalWidth, finalHeight);
       pdf.save('resume.pdf');
 
     } catch (error) {
