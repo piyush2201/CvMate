@@ -69,4 +69,33 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+
+  .prose {
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.25em;
+      margin-bottom: 0.5em;
+    }
+    p {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+    ul, ol {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
+    }
+    li > p {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    /* Set focus ring color for tiptap */
+    .ProseMirror:focus {
+      outline: 2px solid hsl(var(--ring));
+      outline-offset: 2px;
+      border-radius: var(--radius);
+    }
+    /* remove default prose border */
+    .ProseMirror {
+      border: none;
+    }
+  }
 }

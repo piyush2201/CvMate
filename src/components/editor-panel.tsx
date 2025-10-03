@@ -18,6 +18,7 @@ import { templates } from '@/lib/resume-templates';
 import AIAssistant from './ai/ai-assistant';
 import { parseResumeAndConvertToMarkdown } from '@/lib/resume-parser';
 import { useToast } from '@/hooks/use-toast';
+import RichTextEditor from './rich-text-editor';
 
 
 type EditorPanelProps = {
@@ -167,12 +168,9 @@ export default function EditorPanel({
 
           <div className="grid w-full gap-1.5">
             <Label htmlFor="resume-text">Resume Content</Label>
-            <Textarea
-              id="resume-text"
-              placeholder="Paste your resume here or select a role to start..."
-              value={resumeText}
-              onChange={(e) => setResumeText(e.target.value)}
-              className="min-h-[400px] font-code text-sm"
+            <RichTextEditor
+              content={resumeText}
+              onChange={setResumeText}
             />
           </div>
           <div className="grid w-full gap-1.5">

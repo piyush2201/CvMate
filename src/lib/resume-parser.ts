@@ -2,9 +2,10 @@
 
 import { parseResumeWithAI, type ParsedResume as ParsedResumeSchema } from '@/ai/flows/resume-parser-flow';
 import mammoth from 'mammoth';
-// pdf-parse is causing issues, so we will use a different approach for PDFs if needed.
-// For now, we will focus on the text extraction part.
-// The AI flow can handle raw text from various sources.
+import showdown from 'showdown';
+
+const converter = new showdown.Converter();
+
 
 type ResumeFileInput = {
     dataUri: string;
@@ -23,16 +24,11 @@ async function getResumeText(input: ResumeInput): Promise<string> {
     const buffer = Buffer.from(base64Data, 'base64');
 
     if (mimeType === 'application/pdf') {
-        // Since pdf-parse is problematic, we'll try a different strategy.
-        // We can inform the user that PDF parsing is complex and might not be perfect,
-        // or rely on the AI to handle it if it has multimodal capabilities.
-        // For now, we'll pass the data URI to the AI if it's an image,
-        // and for other types, we extract text first.
-        // Let's assume the AI can handle text from PDF if we can extract it.
-        // A robust solution would involve a more environment-friendly PDF library.
-        // As a fallback, we'll return an empty string for PDF and let the user know.
-        console.warn("PDF parsing is currently limited. For best results, use DOCX, TXT, or image files.");
-        return "PDF file was uploaded. The AI will attempt to process it."; // Placeholder
+        // We are passing the data URI for images, for PDFs let's inform the user it's experimental.
+        // For now, we are relying on the multimodal capabilities of the AI for PDFs passed as images,
+        // or asking user to convert to text/docx.
+        console.warn("PDF parsing is passed to AI. For best results, use DOCX, TXT, or image files.");
+        return dataUri; // Pass as a data URI
     }
 
     if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
@@ -53,9 +49,9 @@ async function getResumeText(input: ResumeInput): Promise<string> {
 
 
 function toMarkdown(parsed: ParsedResumeSchema): string {
-    let markdown = `${parsed.name}\n`;
-    if (parsed.contactInfo) {
-        markdown += `${parsed.contactInfo.join(' | ')}\n\n`;
+    let markdown = `# ${parsed.name}\n`;
+    if (parsed.contactInfo && parsed.contactInfo.length > 0) {
+        markdown += `p: ${parsed.contactInfo.join(' | ')}\n\n`;
     }
 
     parsed.sections.forEach(section => {
@@ -92,16 +88,19 @@ function toMarkdown(parsed: ParsedResumeSchema): string {
 export async function parseResumeAndConvertToMarkdown(input: ResumeInput): Promise<string> {
     try {
         const resumeContent = await getResumeText(input);
+        const isImageOrPdf = 'resumeFile' in input && (input.resumeFile.mimeType.startsWith('image/') || input.resumeFile.mimeType === 'application/pdf');
 
-        const isImage = 'resumeFile' in input && input.resumeFile.mimeType.startsWith('image/');
-        
         const parsed = await parseResumeWithAI({
-            resumeText: isImage ? undefined : resumeContent,
-            resumeImage: isImage ? resumeContent : undefined,
+            resumeText: isImageOrPdf ? undefined : resumeContent,
+            resumeImage: isImageOrPdf ? resumeContent : undefined,
         });
-        return toMarkdown(parsed);
+
+        const markdown = toMarkdown(parsed);
+        return markdown;
+
     } catch(e) {
         console.error("Failed to parse with AI", e);
-        return 'Could not parse resume.';
+        // Convert the error to a markdown string to be displayed in the editor
+        return `## Error Parsing Resume\n\nThere was an error processing your document: \n\n* ${e instanceof Error ? e.message : 'An unknown error occurred.'}\n\nPlease try again or use a different file format.`;
     }
 }
