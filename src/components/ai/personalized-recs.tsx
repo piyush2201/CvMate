@@ -1,10 +1,10 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
+import { useActionState, useEffect } from 'react';
 import { getRecommendations } from '@/app/actions';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Bot, CheckCircle, Loader2 } from 'lucide-react';
 
@@ -30,7 +30,7 @@ export default function PersonalizedRecs({
   resumeText: string;
   jobDescription: string;
 }) {
-  const [state, formAction] = useFormState(getRecommendations, initialState);
+  const [state, formAction] = useActionState(getRecommendations, initialState);
   const { toast } = useToast();
 
   useEffect(() => {
