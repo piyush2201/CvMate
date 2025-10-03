@@ -1,4 +1,3 @@
-
 import { useMemo, forwardRef, useEffect, useState } from 'react';
 import { parseResumeText, ParsedResume } from '@/lib/resume-parser-client';
 import ResumePreviewClassic from './templates/resume-preview-classic';
@@ -7,9 +6,6 @@ import ResumePreviewCreative from './templates/resume-preview-creative';
 import ResumePreviewMinimalist from './templates/resume-preview-minimalist';
 import ResumePreviewTechnical from './templates/resume-preview-technical';
 import ResumePreviewChronological from './templates/resume-preview-chronological';
-import showdown from 'showdown';
-
-const converter = new showdown.Converter();
 
 type ResumePreviewProps = {
   resumeText: string; // This is markdown
@@ -19,16 +15,11 @@ type ResumePreviewProps = {
 
 const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
   ({ resumeText, template = 'classic', profilePicture }, ref) => {
-    const [htmlContent, setHtmlContent] = useState('');
-
-    useEffect(() => {
-        setHtmlContent(converter.makeHtml(resumeText));
-    }, [resumeText]);
 
     const parsedResume = useMemo(() => {
-      if (!htmlContent) return { name: '', contactInfo: [], sections: [] };
-      return parseResumeText(htmlContent);
-    }, [htmlContent]);
+      if (!resumeText) return { name: '', contactInfo: [], sections: [] };
+      return parseResumeText(resumeText);
+    }, [resumeText]);
 
 
     const renderTemplate = () => {
