@@ -32,6 +32,8 @@ type EditorPanelProps = {
   setProfilePicture: Dispatch<SetStateAction<string | null>>;
 };
 
+const templatesWithPhoto = ['creative', 'technical'];
+
 export default function EditorPanel({
   resumeText,
   setResumeText,
@@ -45,6 +47,8 @@ export default function EditorPanel({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const photoInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  const showPhotoButtons = templatesWithPhoto.includes(template);
 
   const handleRoleChange = (roleId: string) => {
     const selectedRole = templates.find(t => t.id === roleId);
@@ -181,21 +185,25 @@ export default function EditorPanel({
 
            <div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <input
-                    type="file"
-                    ref={photoInputRef}
-                    onChange={handlePhotoFileChange}
-                    className="hidden"
-                    accept="image/png, image/jpeg, image/jpg"
-                />
-                <Button onClick={triggerPhotoSelect} variant="outline" className="sm:col-span-1">
-                    <User className="mr-2 h-4 w-4" />
-                    Upload Photo
-                </Button>
-                <Button onClick={handleRemovePhoto} variant="outline" className="sm:col-span-1">
-                    <X className="mr-2 h-4 w-4" />
-                    Remove Photo
-                </Button>
+                {showPhotoButtons && (
+                  <>
+                    <input
+                        type="file"
+                        ref={photoInputRef}
+                        onChange={handlePhotoFileChange}
+                        className="hidden"
+                        accept="image/png, image/jpeg, image/jpg"
+                    />
+                    <Button onClick={triggerPhotoSelect} variant="outline" className="sm:col-span-1">
+                        <User className="mr-2 h-4 w-4" />
+                        Upload Photo
+                    </Button>
+                    <Button onClick={handleRemovePhoto} variant="outline" className="sm:col-span-1">
+                        <X className="mr-2 h-4 w-4" />
+                        Remove Photo
+                    </Button>
+                  </>
+                )}
 
                 <input
                     type="file"
