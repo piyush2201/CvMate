@@ -1,4 +1,4 @@
-import { ParsedResume } from '@/lib/resume-parser';
+import { ParsedResume } from '@/lib/resume-parser-client';
 import { Mail, Phone, Linkedin, MapPin, Globe } from 'lucide-react';
 
 type ResumePreviewProps = {

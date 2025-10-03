@@ -1,10 +1,11 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Briefcase, Palette } from 'lucide-react';
+import { FileScan, Bot, Briefcase, Palette, Upload, Loader2 } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -12,8 +13,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from './ui/button';
 import { templates } from '@/lib/resume-templates';
 import AIAssistant from './ai/ai-assistant';
+import { parseResumeAndConvertToMarkdown } from '@/lib/resume-parser';
+import { useToast } from '@/hooks/use-toast';
+
 
 type EditorPanelProps = {
   resumeText: string;
@@ -32,6 +37,9 @@ export default function EditorPanel({
   template,
   setTemplate,
 }: EditorPanelProps) {
+  const [isParsing, setIsParsing] = React.useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
 
   const handleRoleChange = (roleId: string) => {
     const selectedRole = templates.find(t => t.id === roleId);
@@ -42,6 +50,42 @@ export default function EditorPanel({
       }
     }
   };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsParsing(true);
+    toast({
+      title: 'Parsing Resume',
+      description: 'The AI is analyzing your document. Please wait...',
+    });
+
+    try {
+      const text = await file.text();
+      const markdown = await parseResumeAndConvertToMarkdown(text);
+      setResumeText(markdown);
+      toast({
+        title: 'Parsing Complete',
+        description: 'Your resume has been successfully imported and formatted.',
+      });
+    } catch (error) {
+      console.error('File parsing error:', error);
+      toast({
+        title: 'Error',
+        description: 'Could not parse the resume. Please check the file and try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsParsing(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const triggerFileSelect = () => fileInputRef.current?.click();
 
   return (
     <div className="space-y-8">
@@ -83,6 +127,33 @@ export default function EditorPanel({
                 </Select>
               </div>
            </div>
+
+           <div>
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept=".txt,.md,.pdf,.docx"
+                disabled={isParsing}
+              />
+              <Button onClick={triggerFileSelect} disabled={isParsing} variant="outline" className="w-full">
+                {isParsing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Parsing with AI...
+                  </>
+                ) : (
+                  <>
+                    <Upload className="mr-2 h-4 w-4" />
+                    Parse from File (TXT, MD)
+                  </>
+                )}
+              </Button>
+               <p className="text-xs text-muted-foreground mt-2 text-center">Or paste your content below.</p>
+            </div>
+
+
           <div className="grid w-full gap-1.5">
             <Label htmlFor="resume-text">Resume Content</Label>
             <Textarea

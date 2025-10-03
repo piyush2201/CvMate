@@ -4,8 +4,6 @@
  * @fileOverview A flow for providing AI-driven keyword suggestions for resume optimization.
  *
  * - getAIKeywordSuggestions - A function that generates keyword suggestions based on a job description and resume.
- * - AIKeywordSuggestionsInput - The input type for the getAIKeywordSuggestions function.
- * - AIKeywordSuggestionsOutput - The return type for the getAIKeywordSuggestions function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -17,22 +15,16 @@ const AIKeywordSuggestionsInputSchema = z.object({
     .describe('The job description for which to optimize the resume.'),
   resumeText: z.string().describe('The text content of the resume.'),
 });
-export type AIKeywordSuggestionsInput = z.infer<
-  typeof AIKeywordSuggestionsInputSchema
->;
 
 const AIKeywordSuggestionsOutputSchema = z.object({
   keywordSuggestions: z
     .array(z.string())
     .describe('A list of keyword suggestions to improve the resume.'),
 });
-export type AIKeywordSuggestionsOutput = z.infer<
-  typeof AIKeywordSuggestionsOutputSchema
->;
 
 export async function getAIKeywordSuggestions(
-  input: AIKeywordSuggestionsInput
-): Promise<AIKeywordSuggestionsOutput> {
+  input: z.infer<typeof AIKeywordSuggestionsInputSchema>
+): Promise<z.infer<typeof AIKeywordSuggestionsOutputSchema>> {
   return aiKeywordSuggestionsFlow(input);
 }
 

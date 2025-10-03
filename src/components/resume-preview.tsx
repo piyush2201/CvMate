@@ -1,5 +1,5 @@
 import { useMemo, forwardRef } from 'react';
-import { parseResumeText, ParsedResume } from '@/lib/resume-parser';
+import { parseResumeText, ParsedResume } from '@/lib/resume-parser-client';
 import ResumePreviewClassic from './templates/resume-preview-classic';
 import ResumePreviewModern from './templates/resume-preview-modern';
 import ResumePreviewCreative from './templates/resume-preview-creative';

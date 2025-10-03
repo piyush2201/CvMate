@@ -4,8 +4,6 @@
  * @fileOverview Provides personalized, AI-powered recommendations for improving a resume.
  *
  * - getPersonalizedRecommendations - A function that processes a resume and returns tailored improvement suggestions.
- * - PersonalizedRecommendationsInput - The input type for the getPersonalizedRecommendations function, representing the resume content.
- * - PersonalizedRecommendationsOutput - The return type for the getPersonalizedRecommendations function, containing the AI-generated recommendations.
  */
 
 import {ai} from '@/ai/genkit';
@@ -18,7 +16,6 @@ const PersonalizedRecommendationsInputSchema = z.object({
   jobDescription: z.string().optional().describe('The job description to tailor the resume to.'),
 });
 
-export type PersonalizedRecommendationsInput = z.infer<typeof PersonalizedRecommendationsInputSchema>;
 
 const PersonalizedRecommendationsOutputSchema = z.object({
   recommendations: z
@@ -26,11 +23,10 @@ const PersonalizedRecommendationsOutputSchema = z.object({
     .describe('An array of personalized recommendations for improving the resume.'),
 });
 
-export type PersonalizedRecommendationsOutput = z.infer<typeof PersonalizedRecommendationsOutputSchema>;
 
 export async function getPersonalizedRecommendations(
-  input: PersonalizedRecommendationsInput
-): Promise<PersonalizedRecommendationsOutput> {
+  input: z.infer<typeof PersonalizedRecommendationsInputSchema>
+): Promise<z.infer<typeof PersonalizedRecommendationsOutputSchema>> {
   return personalizedRecommendationsFlow(input);
 }
 

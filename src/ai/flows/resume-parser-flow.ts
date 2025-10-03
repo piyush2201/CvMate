@@ -1,0 +1,67 @@
+'use server';
+
+/**
+ * @fileOverview An AI flow for parsing raw resume text into a structured format.
+ *
+ * - parseResumeWithAI - A function that takes unstructured resume text and returns a structured object.
+ */
+
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+
+const ResumeItemSchema = z.object({
+  title: z.string().describe('The job title, degree, or project name.'),
+  dateRange: z.string().optional().describe('The date range, e.g., "Jan 2020 - Present".'),
+  subtitle: z.string().optional().describe('The company, university, or a brief tagline.'),
+  points: z.array(z.string()).optional().describe('A list of bullet points describing responsibilities or achievements.'),
+});
+
+const ResumeSectionSchema = z.object({
+  title: z.string().describe('The title of the section, e.g., "Experience", "Education", "Skills".'),
+  items: z.array(z.union([ResumeItemSchema, z.string()])).optional().describe('An array of items within the section. Can be detailed items or simple strings (for things like skills lists).'),
+});
+
+const ParsedResumeSchema = z.object({
+  name: z.string().describe('The full name of the person.'),
+  contactInfo: z.array(z.string()).optional().describe('An array of contact details like email, phone, LinkedIn URL, etc.'),
+  sections: z.array(ResumeSectionSchema).describe('An array of the main sections of the resume.'),
+});
+
+export async function parseResumeWithAI(input: { resumeText: string }): Promise<z.infer<typeof ParsedResumeSchema>> {
+  return resumeParserFlow(input);
+}
+
+const resumeParserPrompt = ai.definePrompt({
+  name: 'resumeParserPrompt',
+  input: { schema: z.object({ resumeText: z.string() }) },
+  output: { schema: ParsedResumeSchema },
+  prompt: `You are an expert resume parser. Analyze the following resume text and convert it into a structured JSON object.
+
+- Extract the person's full name.
+- Extract all contact information into a list of strings (email, phone, LinkedIn, location, etc.).
+- Identify all sections of the resume (e.g., Summary, Experience, Education, Skills, Projects).
+- For each section, extract the items.
+- For Experience and Education sections, each item should have a title, subtitle (company/university), date range, and a list of bullet points.
+- For sections like Skills, you can extract the content as an array of strings under the 'items' key.
+- For a Professional Summary, extract the paragraph(s) as a string item.
+
+Resume Text to Parse:
+{{{resumeText}}}
+`,
+});
+
+const resumeParserFlow = ai.defineFlow(
+  {
+    name: 'resumeParserFlow',
+    inputSchema: z.object({ resumeText: z.string() }),
+    outputSchema: ParsedResumeSchema,
+  },
+  async ({ resumeText }) => {
+    const { output } = await resumeParserPrompt({ resumeText });
+    return output!;
+  }
+);
+
+// We need to provide a type for the server action to use.
+// This is not exported, so it doesn't violate the 'use server' rule.
+export type ParsedResumeActionSchema = z.infer<typeof ParsedResumeSchema>;
