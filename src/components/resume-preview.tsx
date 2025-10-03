@@ -3,13 +3,15 @@ import { parseResumeText, ParsedResume } from '@/lib/resume-parser-client';
 import ResumePreviewClassic from './templates/resume-preview-classic';
 import ResumePreviewModern from './templates/resume-preview-modern';
 import ResumePreviewCreative from './templates/resume-preview-creative';
+import ResumePreviewMinimalist from './templates/resume-preview-minimalist';
+import ResumePreviewTechnical from './templates/resume-preview-technical';
 import showdown from 'showdown';
 
 const converter = new showdown.Converter();
 
 type ResumePreviewProps = {
   resumeText: string; // This is markdown
-  template?: 'classic' | 'modern' | 'creative';
+  template?: 'classic' | 'modern' | 'creative' | 'minimalist' | 'technical';
   profilePicture: string | null;
 };
 
@@ -33,6 +35,10 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
           return <ResumePreviewModern parsedResume={parsedResume} />;
         case 'creative':
           return <ResumePreviewCreative parsedResume={parsedResume} profilePicture={profilePicture} />;
+        case 'minimalist':
+          return <ResumePreviewMinimalist parsedResume={parsedResume} />;
+        case 'technical':
+          return <ResumePreviewTechnical parsedResume={parsedResume} />;
         case 'classic':
         default:
           return <ResumePreviewClassic parsedResume={parsedResume} />;

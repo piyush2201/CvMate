@@ -75,9 +75,8 @@ export default function EditorPanel({
     });
 
     try {
-      const dataUri = await fileToDataUri(file);
       const markdown = await parseResumeAndConvertToMarkdown({ 
-        resumeFile: { dataUri, mimeType: file.type } 
+        resumeFile: { dataUri: await fileToDataUri(file), mimeType: file.type } 
       });
       setResumeText(markdown);
       toast({
@@ -163,6 +162,8 @@ export default function EditorPanel({
                      <SelectItem value="classic">Classic Professional</SelectItem>
                      <SelectItem value="modern">Modern & Clean</SelectItem>
                      <SelectItem value="creative">Creative & Bold</SelectItem>
+                     <SelectItem value="minimalist">Minimalist</SelectItem>
+                     <SelectItem value="technical">Technical</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
