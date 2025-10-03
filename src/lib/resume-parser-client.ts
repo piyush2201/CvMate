@@ -33,12 +33,12 @@ export function parseResumeText(htmlText: string): ParsedResume {
     };
 
     const children = Array.from(tempDiv.children);
-    if (children.length === 0) {
+    if (children.length === 0 && htmlText.trim()) {
         // Fallback for plain text
         const lines = htmlText.split('\n').filter(l => l.trim() !== '');
         if (lines.length > 0) parsed.name = lines.shift() || 'Your Name';
-        if (lines.length > 0) parsed.contactInfo = lines.shift()?.split('|').map(s => s.trim()) || [];
-        if (lines.length > 0) parsed.sections.push({ title: 'Content', items: lines });
+        if (lines.length > 0) parsed.contactInfo = lines.shift()?.split(/[,|]/).map(s => s.trim()) || [];
+        if (lines.length > 0) parsed.sections.push({ title: 'Summary', items: lines });
         return parsed;
     }
 
@@ -90,7 +90,15 @@ export function parseResumeText(htmlText: string): ParsedResume {
             if (currentItem) {
                 currentItem.points.push(...points);
             } else if (currentSection) {
-                currentSection.items.push(...points);
+                // This handles cases where a section (like Skills) is just a list
+                currentSection.items.push(...points.map(p => {
+                    const temp = document.createElement('div');
+                    temp.innerHTML = p;
+                    // If the list item contains a <p> tag, just use the inner content
+                    const pTag = temp.querySelector('p');
+                    if (pTag) return pTag.innerHTML;
+                    return p;
+                }));
             }
         } else if (el.tagName === 'P' || el.tagName === 'DIV') {
             if (currentSection) {

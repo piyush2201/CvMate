@@ -12,7 +12,7 @@ import { Download, Loader2, RefreshCw } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
-const defaultTemplate = templates.find(t => t.id === 'piyush');
+const defaultTemplate = templates.find(t => t.id === 'default');
 const defaultResume = defaultTemplate?.data ?? '';
 const defaultJobDescription = defaultTemplate?.jobDescription ?? '';
 
@@ -43,7 +43,7 @@ export default function ResumeCraftMain() {
       }
   
       const canvas = await html2canvas(resumePreviewForDownload.current, {
-        scale: 2, // Higher scale for better quality
+        scale: 3, // Higher scale for better quality
         useCORS: true,
         logging: false,
         width: resumePreviewForDownload.current.offsetWidth,
@@ -58,7 +58,7 @@ export default function ResumeCraftMain() {
         previewElement.style.margin = '';
       }
   
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const imgData = canvas.toDataURL('image/jpeg', 1.0);
       
       const pdf = new jsPDF({
         orientation: 'portrait',
