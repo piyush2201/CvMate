@@ -6,6 +6,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Link from '@tiptap/extension-link';
 import Heading from '@tiptap/extension-heading';
+import Underline from '@tiptap/extension-underline';
 import {
   Bold,
   Italic,
@@ -19,6 +20,10 @@ import {
   Link as LinkIcon,
   ExternalLink,
   Unlink,
+  Underline as UnderlineIcon,
+  Quote,
+  Code,
+  Minus,
 } from 'lucide-react';
 import { Toggle } from './ui/toggle';
 import { Separator } from './ui/separator';
@@ -107,6 +112,13 @@ const MenuBar = ({ editor }: { editor: any }) => {
       </Toggle>
       <Toggle
         size="sm"
+        pressed={editor.isActive('underline')}
+        onPressedChange={() => editor.chain().focus().toggleUnderline().run()}
+      >
+        <UnderlineIcon className="h-4 w-4" />
+      </Toggle>
+      <Toggle
+        size="sm"
         pressed={editor.isActive('strike')}
         onPressedChange={() => editor.chain().focus().toggleStrike().run()}
       >
@@ -141,6 +153,20 @@ const MenuBar = ({ editor }: { editor: any }) => {
       >
         <Heading3 className="h-4 w-4" />
       </Toggle>
+       <Toggle
+        size="sm"
+        pressed={editor.isActive('blockquote')}
+        onPressedChange={() => editor.chain().focus().toggleBlockquote().run()}
+      >
+        <Quote className="h-4 w-4" />
+      </Toggle>
+        <Toggle
+        size="sm"
+        pressed={editor.isActive('codeBlock')}
+        onPressedChange={() => editor.chain().focus().toggleCodeBlock().run()}
+      >
+        <Code className="h-4 w-4" />
+      </Toggle>
       <Separator orientation="vertical" className="h-8 mx-1" />
       <Toggle
         size="sm"
@@ -157,6 +183,12 @@ const MenuBar = ({ editor }: { editor: any }) => {
         }
       >
         <ListOrdered className="h-4 w-4" />
+      </Toggle>
+       <Toggle
+        size="sm"
+        onPressedChange={() => editor.chain().focus().setHorizontalRule().run()}
+      >
+        <Minus className="h-4 w-4" />
       </Toggle>
       <Separator orientation="vertical" className="h-8 mx-1" />
       <Toggle
@@ -197,6 +229,7 @@ const RichTextEditor = ({
         },
         heading: false, // Disable StarterKit's heading to use our own with IDs
       }),
+      Underline,
       Heading.extend({
         addAttributes() {
           return {
@@ -278,11 +311,12 @@ const RichTextEditor = ({
   // (e.g., loading a template), the editor's content is updated.
   // It prevents a feedback loop by checking if the content is truly different.
   useEffect(() => {
-    if (editor && editor.isEditable) {
-      const editorContent = editor.getHTML();
-      if (editorContent !== content) {
-        editor.commands.setContent(content, false); // `false` means don't emit an update event
-      }
+    if (!editor || !editor.isEditable) {
+      return;
+    }
+    const editorContent = editor.getHTML();
+    if (content !== editorContent) {
+      editor.commands.setContent(content, false);
     }
   }, [content, editor]);
 
