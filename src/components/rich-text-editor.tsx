@@ -1,6 +1,6 @@
 'use client';
 
-import { useEditor, EditorContent } from '@tiptap/react';
+import { useEditor, EditorContent, BubbleMenu } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Link from '@tiptap/extension-link';
@@ -16,13 +16,61 @@ import {
   Undo,
   Redo,
   Link as LinkIcon,
+  ExternalLink,
+  Unlink,
 } from 'lucide-react';
 import { Toggle } from './ui/toggle';
 import { Separator } from './ui/separator';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import showdown from 'showdown';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
 const converter = new showdown.Converter();
+
+const LinkEditor = ({ editor }: { editor: any }) => {
+  const [url, setUrl] = useState(editor.getAttributes('link').href);
+
+  const handleSetLink = () => {
+    editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
+  };
+
+  const handleRemoveLink = () => {
+    editor.chain().focus().extendMarkRange('link').unsetLink().run();
+  };
+
+  return (
+    <div className="flex flex-col gap-2 p-2 bg-background rounded-md shadow-lg border w-64">
+      <Input
+        type="url"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            handleSetLink();
+            // This is a bit of a hack to close the popover.
+            // In a more complex app, you might use a state management solution.
+            (e.target as HTMLElement).closest('[data-radix-popover-content-wrapper]')?.previousElementSibling?.click();
+          }
+        }}
+        placeholder="https://example.com"
+        className="h-8"
+      />
+      <div className="flex items-center gap-2">
+         <Button onClick={handleSetLink} size="sm" className="flex-1">Set Link</Button>
+      </div>
+      <Separator />
+       <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 rounded-md hover:bg-accent text-sm">
+          <ExternalLink className="h-4 w-4" /> Go to page
+        </a>
+      <Button onClick={handleRemoveLink} variant="ghost" size="sm" className="flex items-center gap-2 justify-start p-2 h-auto">
+        <Unlink className="h-4 w-4" /> Remove link
+      </Button>
+    </div>
+  );
+};
+
 
 const MenuBar = ({ editor }: { editor: any }) => {
   if (!editor) {
@@ -155,8 +203,9 @@ const RichTextEditor = ({
           'Paste your resume here or select a role to start...',
       }),
       Link.configure({
-        openOnClick: true,
+        openOnClick: false,
         autolink: true,
+        validate: href => /^https?:\/\//.test(href),
       }),
     ],
     content: converter.makeHtml(content),
@@ -183,6 +232,9 @@ const RichTextEditor = ({
   return (
     <div>
       <MenuBar editor={editor} />
+      {editor && <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }} shouldShow={({ editor }) => editor.isActive('link') }>
+         <LinkEditor editor={editor} />
+      </BubbleMenu>}
       <EditorContent editor={editor} />
     </div>
   );
