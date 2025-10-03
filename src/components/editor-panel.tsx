@@ -4,7 +4,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Files, Briefcase } from 'lucide-react';
+import { FileScan, Bot, Files, Briefcase, Palette } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -29,15 +29,21 @@ export default function EditorPanel({
   setJobDescription,
 }: EditorPanelProps) {
 
-  const handleTemplateChange = (templateId: string) => {
-    const selectedTemplate = templates.find(t => t.id === templateId);
-    if (selectedTemplate) {
-      setResumeText(selectedTemplate.data);
-      if (selectedTemplate.jobDescription) {
-        setJobDescription(selectedTemplate.jobDescription);
+  const handleRoleChange = (roleId: string) => {
+    const selectedRole = templates.find(t => t.id === roleId);
+    if (selectedRole) {
+      setResumeText(selectedRole.data);
+      if (selectedRole.jobDescription) {
+        setJobDescription(selectedRole.jobDescription);
       }
     }
   };
+  
+  const handleTemplateChange = (templateId: string) => {
+    // This is a placeholder for future template/styling changes.
+    console.log("Template changed to:", templateId);
+  };
+
 
   return (
     <div className="space-y-8">
@@ -48,27 +54,42 @@ export default function EditorPanel({
             Your Information
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-           <div className="grid w-full gap-1.5">
-            <Label htmlFor="role-select" className="flex items-center gap-2"><Briefcase className="h-4 w-4"/>Select a Role</Label>
-            <Select onValueChange={handleTemplateChange} defaultValue="default">
-              <SelectTrigger id="role-select">
-                <SelectValue placeholder="Select a role" />
-              </SelectTrigger>
-              <SelectContent>
-                {templates.map(template => (
-                  <SelectItem key={template.id} value={template.id}>
-                    {template.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <CardContent className="space-y-6">
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid w-full gap-1.5">
+                <Label htmlFor="role-select" className="flex items-center gap-2"><Briefcase className="h-4 w-4"/>Select a Role</Label>
+                <Select onValueChange={handleRoleChange} defaultValue="default">
+                  <SelectTrigger id="role-select">
+                    <SelectValue placeholder="Select a role" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templates.map(template => (
+                      <SelectItem key={template.id} value={template.id}>
+                        {template.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+               <div className="grid w-full gap-1.5">
+                <Label htmlFor="template-select" className="flex items-center gap-2"><Palette className="h-4 w-4"/>Select a Template</Label>
+                <Select onValueChange={handleTemplateChange} defaultValue="classic-professional">
+                  <SelectTrigger id="template-select">
+                    <SelectValue placeholder="Select a template" />
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectItem value="classic-professional">Classic Professional</SelectItem>
+                     <SelectItem value="modern-clean">Modern & Clean</SelectItem>
+                     <SelectItem value="creative-bold">Creative & Bold</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+           </div>
           <div className="grid w-full gap-1.5">
             <Label htmlFor="resume-text">Resume Content</Label>
             <Textarea
               id="resume-text"
-              placeholder="Paste your resume here..."
+              placeholder="Paste your resume here or select a role to start..."
               value={resumeText}
               onChange={(e) => setResumeText(e.target.value)}
               className="min-h-[400px] font-code text-sm"
