@@ -155,7 +155,8 @@ const RichTextEditor = ({
           'Paste your resume here or select a role to start...',
       }),
       Link.configure({
-        openOnClick: false,
+        openOnClick: true,
+        autolink: true,
       }),
     ],
     content: converter.makeHtml(content),
