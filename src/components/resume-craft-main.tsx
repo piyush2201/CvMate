@@ -36,14 +36,14 @@ export default function ResumeCraftMain() {
   const [jobDescription, setJobDescription] = useState(defaultJobDescription);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
       <EditorPanel
         resumeText={resumeText}
         setResumeText={setResumeText}
         jobDescription={jobDescription}
         setJobDescription={setJobDescription}
       />
-      <div className="lg:sticky top-8">
+      <div className="md:sticky top-8">
         <Card className="h-auto lg:max-h-[calc(100vh-6rem)] overflow-hidden">
             <CardContent className="p-2 sm:p-4 md:p-6 h-full overflow-auto">
                 <ResumePreview resumeText={resumeText} />
