@@ -21,19 +21,27 @@ import {
 } from 'lucide-react';
 import { Toggle } from './ui/toggle';
 import { Separator } from './ui/separator';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import showdown from 'showdown';
+import { useCallback, useEffect, useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 
-const converter = new showdown.Converter();
+const markdownToHtml = (text: string) => {
+    // This is a simplified converter. For more complex needs, a library might be better.
+    return text
+        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+};
+
+const htmlToMarkdown = (html: string) => {
+    // This is a simplified converter.
+    return html
+        .replace(/<a href="(.*?)"[^>]*>(.*?)<\/a>/g, '[$2]($1)');
+};
+
 
 const LinkEditor = ({ editor }: { editor: any }) => {
   const [url, setUrl] = useState(editor.getAttributes('link').href || '');
-  const [isPopoverOpen, setIsPopoverOpen] = useState(false);
-
-
+  
   const handleSetLink = useCallback(() => {
     if (url) {
       editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
@@ -42,14 +50,20 @@ const LinkEditor = ({ editor }: { editor: any }) => {
     }
      // Manually close popover
     const trigger = document.getElementById('link-popover-trigger');
-    trigger?.click();
+    if (trigger) {
+        trigger.click();
+        trigger.focus();
+    }
 
   }, [editor, url]);
 
   const handleRemoveLink = useCallback(() => {
     editor.chain().focus().extendMarkRange('link').unsetLink().run();
     const trigger = document.getElementById('link-popover-trigger');
-    trigger?.click();
+     if (trigger) {
+        trigger.click();
+        trigger.focus();
+    }
   }, [editor]);
   
   // Update URL state when selection changes
@@ -212,7 +226,7 @@ const RichTextEditor = ({
         validate: href => /^https?:\/\//.test(href),
       }),
     ],
-    content: converter.makeHtml(content),
+    content: content,
     editorProps: {
       attributes: {
         class:
@@ -220,9 +234,15 @@ const RichTextEditor = ({
       },
     },
     onUpdate({ editor }) {
-      onChange(converter.makeMarkdown(editor.getHTML()));
+      onChange(editor.storage.markdown.getMarkdown());
     },
   });
+
+  useEffect(() => {
+    if (editor && editor.getHTML() !== content) {
+      editor.commands.setContent(content, false);
+    }
+  }, [content, editor]);
 
   return (
     <div>
@@ -231,7 +251,6 @@ const RichTextEditor = ({
         editor={editor} 
         tippyOptions={{ duration: 100 }} 
         shouldShow={({ editor, from, to }) => {
-          // Only show the bubble menu for links, and not when the selection is empty.
           return from !== to && editor.isActive('link');
         }}
        >
