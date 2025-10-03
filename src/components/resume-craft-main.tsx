@@ -5,6 +5,7 @@ import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
 import { Card, CardContent } from './ui/card';
 import { templates } from '@/lib/resume-templates';
+import { ScrollArea } from './ui/scroll-area';
 
 const defaultResume = templates.find(t => t.id === 'default')?.data ?? '';
 
@@ -44,10 +45,12 @@ export default function ResumeCraftMain() {
         setJobDescription={setJobDescription}
       />
       <div className="md:sticky top-8">
-        <Card className="h-auto lg:max-h-[calc(100vh-6rem)] overflow-hidden">
-            <CardContent className="p-2 sm:p-4 md:p-6 h-full overflow-auto">
+        <Card className="h-auto lg:h-[calc(100vh-6rem)]">
+          <ScrollArea className="h-full w-full">
+            <CardContent className="p-2 sm:p-4 md:p-6">
                 <ResumePreview resumeText={resumeText} />
             </CardContent>
+          </ScrollArea>
         </Card>
       </div>
     </div>
