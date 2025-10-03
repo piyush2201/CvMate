@@ -55,10 +55,15 @@ export default function ResumeCraftMain() {
 
       const imgData = canvas.toDataURL('image/png');
       
-      // Standard US Letter size in points (8.5 x 11 inches)
-      const pdfWidth = 612; // 8.5 * 72
-      const pdfHeight = 792; // 11 * 72
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'pt',
+        format: 'a4',
+      });
 
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      
       const imgWidth = canvas.width;
       const imgHeight = canvas.height;
       const ratio = imgHeight / imgWidth;
@@ -70,12 +75,6 @@ export default function ResumeCraftMain() {
         finalImgHeight = pdfHeight;
         finalImgWidth = pdfHeight / ratio;
       }
-
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'pt',
-        format: 'letter',
-      });
 
       const x = (pdfWidth - finalImgWidth) / 2;
       const y = 0; // Start from top
