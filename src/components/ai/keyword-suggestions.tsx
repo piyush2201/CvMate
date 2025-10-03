@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useFormStatus } from 'react-dom';
@@ -66,7 +67,7 @@ export default function KeywordSuggestions({
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {(state.data as string[]).map((keyword, index) => (
-                <Badge key={index} variant="secondary" className="text-base py-1 px-3 bg-primary/10 text-primary-darker hover:bg-primary/20 border border-primary/20">
+                <Badge key={index} variant="secondary" className="text-base py-1 px-3 bg-accent/50 text-accent-foreground border border-accent">
                   {keyword}
                 </Badge>
               ))}

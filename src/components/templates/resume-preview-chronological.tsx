@@ -17,13 +17,19 @@ const renderContactInfo = (contactLines: string[]) => {
         else if (lowerLine.match(/\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/)) icon = <Phone className="w-3 h-3 mr-1.5" />;
         else if (lowerLine.includes('linkedin.com')) icon = <Linkedin className="w-3 h-3 mr-1.5" />;
         else if (lowerLine.includes('github.com')) icon = <Github className="w-3 h-3 mr-1.5" />;
-        else if (lowerLine.match(/(\w+\s*,\s*\w+)|(\w+\s+\w+)/)) icon = <MapPin className="w-3 h-3 mr-1.5" />;
-        else icon = <Globe className="w-3 h-3 mr-1.5" />;
+        else if (lowerLine.includes(',')) icon = <MapPin className="w-3 h-3 mr-1.5" />;
+        else if (lowerLine.includes('http')) icon = <Globe className="w-3 h-3 mr-1.5" />;
 
         if (line.trim().startsWith('<a')) {
-          return <span key={index} className="flex items-center" dangerouslySetInnerHTML={{ __html: line.replace(/<a/g, '<a class="flex items-center hover:text-primary"') }} />;
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = line;
+          const anchor = tempDiv.firstElementChild;
+          if(anchor){
+            anchor.classList.add('flex', 'items-center', 'hover:text-primary');
+            return <span key={index} className="flex items-center" dangerouslySetInnerHTML={{ __html: anchor.outerHTML.replace('">', `">${icon?.outerHTML || ''}`) }} />;
+          }
         }
-
+        
         const isLink = lowerLine.startsWith('http') || lowerLine.includes('@') || lowerLine.includes('linkedin.com') || lowerLine.includes('github.com');
         const href = isLink ? (lowerLine.includes('@') ? `mailto:${line}` : (!lowerLine.startsWith('http') ? `https://${line}` : line)) : '#';
 

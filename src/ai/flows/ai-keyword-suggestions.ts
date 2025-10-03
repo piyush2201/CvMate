@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -25,10 +26,11 @@ const AIKeywordSuggestionsOutputSchema = z.object({
 export async function getAIKeywordSuggestions(
   input: z.infer<typeof AIKeywordSuggestionsInputSchema>
 ): Promise<z.infer<typeof AIKeywordSuggestionsOutputSchema>> {
-  return aiKeywordSuggestionsFlow(input);
+  const {output} = await aiKeywordSuggestionsPrompt(input);
+  return output!;
 }
 
-const prompt = ai.definePrompt({
+const aiKeywordSuggestionsPrompt = ai.definePrompt({
   name: 'aiKeywordSuggestionsPrompt',
   input: {schema: AIKeywordSuggestionsInputSchema},
   output: {schema: AIKeywordSuggestionsOutputSchema},
@@ -43,15 +45,3 @@ const prompt = ai.definePrompt({
   Resume Text: {{{resumeText}}}
   `,
 });
-
-const aiKeywordSuggestionsFlow = ai.defineFlow(
-  {
-    name: 'aiKeywordSuggestionsFlow',
-    inputSchema: AIKeywordSuggestionsInputSchema,
-    outputSchema: AIKeywordSuggestionsOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
