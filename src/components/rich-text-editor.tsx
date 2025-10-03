@@ -227,7 +227,7 @@ const RichTextEditor = ({
           keepMarks: true,
           keepAttributes: false,
         },
-        heading: false, // Disable StarterKit's heading to use our own with IDs
+        heading: false, 
       }),
       Underline,
       Heading.extend({
@@ -283,7 +283,7 @@ const RichTextEditor = ({
     },
   });
 
-  useEffect(() => {
+   useEffect(() => {
     if (editor) {
       const handleTransaction = () => {
         const transaction = editor.state.tr;
@@ -307,9 +307,6 @@ const RichTextEditor = ({
     }
   }, [editor]);
 
-  // This effect ensures that if the content prop changes from the outside
-  // (e.g., loading a template), the editor's content is updated.
-  // It prevents a feedback loop by checking if the content is truly different.
   useEffect(() => {
     if (!editor || !editor.isEditable) {
       return;
@@ -355,3 +352,5 @@ const RichTextEditor = ({
 };
 
 export default RichTextEditor;
+
+    
