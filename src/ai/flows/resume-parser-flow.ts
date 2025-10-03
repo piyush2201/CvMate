@@ -1,13 +1,21 @@
 'use server';
 
 /**
- * @fileOverview An AI flow for parsing raw resume text into a structured format.
+ * @fileOverview An AI flow for parsing raw resume text or an image into a structured format.
  *
- * - parseResumeWithAI - A function that takes unstructured resume text and returns a structured object.
+ * - parseResumeWithAI - A function that takes unstructured resume content and returns a structured object.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+
+const ResumeParserInputSchema = z.object({
+  resumeText: z.string().optional().describe('The text content of the resume.'),
+  resumeImage: z.string().optional().describe("A photo of the resume, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'.")
+}).refine(data => data.resumeText || data.resumeImage, {
+  message: "Either resumeText or resumeImage must be provided.",
+});
+
 
 const ResumeItemSchema = z.object({
   title: z.string().describe('The job title, degree, or project name.'),
@@ -27,15 +35,19 @@ const ParsedResumeSchema = z.object({
   sections: z.array(ResumeSectionSchema).describe('An array of the main sections of the resume.'),
 });
 
-export async function parseResumeWithAI(input: { resumeText: string }): Promise<z.infer<typeof ParsedResumeSchema>> {
+// We need to provide a type for the server action to use.
+export type ParsedResume = z.infer<typeof ParsedResumeSchema>;
+
+
+export async function parseResumeWithAI(input: z.infer<typeof ResumeParserInputSchema>): Promise<ParsedResume> {
   return resumeParserFlow(input);
 }
 
 const resumeParserPrompt = ai.definePrompt({
   name: 'resumeParserPrompt',
-  input: { schema: z.object({ resumeText: z.string() }) },
+  input: { schema: ResumeParserInputSchema },
   output: { schema: ParsedResumeSchema },
-  prompt: `You are an expert resume parser. Analyze the following resume text and convert it into a structured JSON object.
+  prompt: `You are an expert resume parser. Analyze the following resume content and convert it into a structured JSON object.
 
 - Extract the person's full name.
 - Extract all contact information into a list of strings (email, phone, LinkedIn, location, etc.).
@@ -45,23 +57,24 @@ const resumeParserPrompt = ai.definePrompt({
 - For sections like Skills, you can extract the content as an array of strings under the 'items' key.
 - For a Professional Summary, extract the paragraph(s) as a string item.
 
-Resume Text to Parse:
+Resume Content to Parse:
+{{~#if resumeText~}}
 {{{resumeText}}}
+{{~/if~}}
+{{~#if resumeImage~}}
+{{media url=resumeImage}}
+{{~/if~}}
 `,
 });
 
 const resumeParserFlow = ai.defineFlow(
   {
     name: 'resumeParserFlow',
-    inputSchema: z.object({ resumeText: z.string() }),
+    inputSchema: ResumeParserInputSchema,
     outputSchema: ParsedResumeSchema,
   },
-  async ({ resumeText }) => {
-    const { output } = await resumeParserPrompt({ resumeText });
+  async (input) => {
+    const { output } = await resumeParserPrompt(input);
     return output!;
   }
 );
-
-// We need to provide a type for the server action to use.
-// This is not exported, so it doesn't violate the 'use server' rule.
-export type ParsedResumeActionSchema = z.infer<typeof ParsedResumeSchema>;

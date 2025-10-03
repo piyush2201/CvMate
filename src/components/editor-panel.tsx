@@ -51,6 +51,15 @@ export default function EditorPanel({
     }
   };
 
+  const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -62,8 +71,10 @@ export default function EditorPanel({
     });
 
     try {
-      const text = await file.text();
-      const markdown = await parseResumeAndConvertToMarkdown(text);
+      const dataUri = await fileToDataUri(file);
+      const markdown = await parseResumeAndConvertToMarkdown({ 
+        resumeFile: { dataUri, mimeType: file.type } 
+      });
       setResumeText(markdown);
       toast({
         title: 'Parsing Complete',
@@ -134,7 +145,7 @@ export default function EditorPanel({
                 ref={fileInputRef}
                 onChange={handleFileChange}
                 className="hidden"
-                accept=".txt,.md,.pdf,.docx"
+                accept=".txt,.md,.pdf,.docx,.jpg,.jpeg,.png"
                 disabled={isParsing}
               />
               <Button onClick={triggerFileSelect} disabled={isParsing} variant="outline" className="w-full">
@@ -146,7 +157,7 @@ export default function EditorPanel({
                 ) : (
                   <>
                     <Upload className="mr-2 h-4 w-4" />
-                    Parse from File (TXT, MD)
+                    Parse from File (PDF, DOCX, JPG...)
                   </>
                 )}
               </Button>
