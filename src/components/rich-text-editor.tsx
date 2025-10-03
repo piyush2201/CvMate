@@ -248,14 +248,14 @@ const RichTextEditor = ({
   });
 
   useEffect(() => {
-    if (!editor) {
-      return;
-    }
-    const currentContent = htmlToMarkdown(editor.getHTML());
-    if (currentContent !== content) {
-      editor.commands.setContent(content, false);
+    if (editor) {
+        // A listener for external changes to the content
+        if (editor.getHTML() !== content) {
+            editor.commands.setContent(content, false);
+        }
     }
   }, [content, editor]);
+
 
   return (
     <div>
@@ -291,3 +291,5 @@ const RichTextEditor = ({
 };
 
 export default RichTextEditor;
+
+    
