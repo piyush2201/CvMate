@@ -38,7 +38,7 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
         case 'minimalist':
           return <ResumePreviewMinimalist parsedResume={parsedResume} />;
         case 'technical':
-          return <ResumePreviewTechnical parsedResume={parsedResume} />;
+          return <ResumePreviewTechnical parsedResume={parsedResume} profilePicture={profilePicture} />;
         case 'classic':
         default:
           return <ResumePreviewClassic parsedResume={parsedResume} />;

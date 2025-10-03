@@ -1,8 +1,10 @@
 import { ParsedResume } from '@/lib/resume-parser-client';
 import { Mail, Phone, Linkedin, MapPin, Globe, CheckSquare } from 'lucide-react';
+import Image from 'next/image';
 
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
+  profilePicture: string | null;
 };
 
 const renderContactInfo = (contactLines: string[]) => {
@@ -28,7 +30,7 @@ const renderContactInfo = (contactLines: string[]) => {
   };
 
 
-const ResumePreviewTechnical = ({ parsedResume }: ResumePreviewProps) => {
+const ResumePreviewTechnical = ({ parsedResume, profilePicture }: ResumePreviewProps) => {
   const skillsSection = parsedResume.sections.find(s => s.title.toLowerCase() === 'skills');
   const otherSections = parsedResume.sections.filter(s => s.title.toLowerCase() !== 'skills');
 
@@ -37,7 +39,12 @@ const ResumePreviewTechnical = ({ parsedResume }: ResumePreviewProps) => {
       <div className="grid grid-cols-3 gap-8">
         {/* Left Column */}
         <div className="col-span-1 border-r border-gray-200 pr-6">
-          <div className="text-left mb-8">
+           <div className="text-left mb-8">
+            {profilePicture && (
+                <div className="w-24 h-24 rounded-full bg-primary mb-4 relative overflow-hidden">
+                    <Image src={profilePicture} alt={parsedResume.name} layout="fill" objectFit="cover" />
+                </div>
+            )}
             <h1 className="text-3xl font-bold tracking-tighter text-gray-900">{parsedResume.name}</h1>
           </div>
           {parsedResume.contactInfo.length > 0 && 
