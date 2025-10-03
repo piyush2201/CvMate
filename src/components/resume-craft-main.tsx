@@ -1,14 +1,14 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { templates } from '@/lib/resume-templates';
 import { ScrollArea } from './ui/scroll-area';
 import { Button } from './ui/button';
-import { Download, Loader2 } from 'lucide-react';
+import { Download, Loader2, RefreshCw } from 'lucide-react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -23,6 +23,13 @@ export default function ResumeCraftMain() {
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const resumePreviewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [_, setForceRender] = useState(0);
+
+
+  const handleReload = useCallback(() => {
+    // Toggling a state variable is a common way to force a re-render of a component and its children.
+    setForceRender(c => c + 1);
+  }, []);
 
   const handleDownload = async () => {
     if (!resumePreviewForDownload.current) return;
@@ -106,16 +113,22 @@ export default function ResumeCraftMain() {
       <div className="md:sticky top-8">
         <Card className="h-auto lg:h-[calc(100vh-6rem)]">
           <CardHeader>
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-2">
               <CardTitle>Resume Preview</CardTitle>
-              <Button onClick={handleDownload} disabled={isDownloading}>
-                {isDownloading ? (
-                  <Loader2 className="animate-spin" />
-                ) : (
-                  <Download />
-                )}
-                Download PDF
-              </Button>
+              <div className="flex items-center gap-2">
+                 <Button onClick={handleReload} variant="outline" size="icon">
+                    <RefreshCw className="h-4 w-4" />
+                    <span className="sr-only">Reload Preview</span>
+                 </Button>
+                <Button onClick={handleDownload} disabled={isDownloading}>
+                  {isDownloading ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    <Download />
+                  )}
+                  Download PDF
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <ScrollArea className="h-full w-full">
