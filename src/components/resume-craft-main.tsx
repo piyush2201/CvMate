@@ -23,6 +23,7 @@ export default function ResumeCraftMain() {
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const resumePreviewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  
   const [forceRender, setForceRender] = useState(0);
 
   const handleReload = () => {
@@ -32,16 +33,17 @@ export default function ResumeCraftMain() {
   const handleDownload = async () => {
     if (!resumePreviewForDownload.current) return;
     setIsDownloading(true);
-
+  
     try {
       // Temporarily remove shadow for capture
       const previewElement = resumePreviewForDownload.current.firstChild as HTMLElement;
       if (previewElement) {
         previewElement.style.boxShadow = 'none';
+        previewElement.style.margin = '0';
       }
-
+  
       const canvas = await html2canvas(resumePreviewForDownload.current, {
-        scale: 2, // Use a reasonable scale for quality
+        scale: 2, // Higher scale for better quality
         useCORS: true,
         logging: false,
         width: resumePreviewForDownload.current.offsetWidth,
@@ -49,13 +51,13 @@ export default function ResumeCraftMain() {
         windowWidth: resumePreviewForDownload.current.scrollWidth,
         windowHeight: resumePreviewForDownload.current.scrollHeight,
       });
-
+  
       // Restore shadow after capture
       if (previewElement) {
         previewElement.style.boxShadow = '';
+        previewElement.style.margin = '';
       }
-
-      // Use JPEG for better compression
+  
       const imgData = canvas.toDataURL('image/jpeg', 0.95);
       
       const pdf = new jsPDF({
@@ -63,28 +65,30 @@ export default function ResumeCraftMain() {
         unit: 'pt',
         format: 'a4',
       });
-
+  
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
       
       const canvasWidth = canvas.width;
       const canvasHeight = canvas.height;
-      const ratio = canvasHeight / canvasWidth;
       
-      let finalWidth = pdfWidth;
-      let finalHeight = pdfWidth * ratio;
-
-      // If the content is taller than one page, scale to fit.
-      if (finalHeight > pdfHeight) {
-          finalHeight = pdfHeight;
-          finalWidth = pdfHeight / ratio;
+      // Calculate the aspect ratio
+      const ratio = canvasHeight / canvasWidth;
+  
+      let finalHeight = pdfHeight;
+      let finalWidth = pdfHeight / ratio;
+  
+      if (finalWidth > pdfWidth) {
+          finalWidth = pdfWidth;
+          finalHeight = pdfWidth * ratio;
       }
       
       const x = (pdfWidth - finalWidth) / 2;
-
-      pdf.addImage(imgData, 'JPEG', x, 0, finalWidth, finalHeight);
+      const y = 0;
+  
+      pdf.addImage(imgData, 'JPEG', x, y, finalWidth, finalHeight);
       pdf.save('resume.pdf');
-
+  
     } catch (error) {
       console.error('Error generating PDF:', error);
     } finally {
@@ -138,11 +142,11 @@ export default function ResumeCraftMain() {
       </div>
     </div>
     
-    {/* Hidden element for PDF generation */}
-    <div className="absolute -z-10 -left-[9999px] top-0">
-        <div ref={resumePreviewForDownload} style={{ width: '827px' /* A4 width in pixels at 96 DPI */ }}>
-            <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} />
-        </div>
+    {/* Hidden element for PDF generation, sized to A4 aspect ratio */}
+    <div className="absolute -z-10 -left-[9999px] top-0" style={{ width: '827px' /* A4 width at 96 DPI */ }}>
+      <div ref={resumePreviewForDownload}>
+        <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} />
+      </div>
     </div>
     </>
   );

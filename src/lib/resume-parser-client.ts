@@ -7,7 +7,7 @@ export type ResumeItem = {
 };
 
 export type ResumeSection = {
-  title:string;
+  title: string;
   items: (string | ResumeItem)[];
 };
 
@@ -17,9 +17,12 @@ export type ParsedResume = {
   sections: ResumeSection[];
 };
 
-
 // Main function to parse HTML resume text
 export function parseResumeText(htmlText: string): ParsedResume {
+    if (typeof window === 'undefined') {
+        return { name: '', contactInfo: [], sections: [] };
+    }
+
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = htmlText;
 
@@ -39,7 +42,6 @@ export function parseResumeText(htmlText: string): ParsedResume {
         return parsed;
     }
 
-
     // First H1 or P is the name
     const nameElement = children.find(el => el.tagName === 'H1' || el.tagName === 'P');
     if (nameElement) {
@@ -50,7 +52,14 @@ export function parseResumeText(htmlText: string): ParsedResume {
     // The next P is contact info
     const contactElement = Array.from(tempDiv.children).find(el => el.tagName === 'P');
      if (contactElement) {
-        parsed.contactInfo = contactElement.innerHTML.split('|').map(s => s.trim());
+        parsed.contactInfo = contactElement.innerHTML.split(/ \| /).map(s => {
+          const span = document.createElement('span');
+          span.innerHTML = s.trim();
+          if (span.firstElementChild?.tagName === 'A') {
+            return span.firstElementChild.outerHTML;
+          }
+          return span.innerHTML;
+        });
         contactElement.remove();
     }
 
@@ -83,9 +92,21 @@ export function parseResumeText(htmlText: string): ParsedResume {
             } else if (currentSection) {
                 currentSection.items.push(...points);
             }
-        } else if (el.tagName === 'P') {
+        } else if (el.tagName === 'P' || el.tagName === 'DIV') {
             if (currentSection) {
                 currentSection.items.push(el.innerHTML);
+            }
+        } else if (el.tagName === 'BLOCKQUOTE') {
+            if (currentSection) {
+                currentSection.items.push(el.innerHTML);
+            }
+        } else if (el.tagName === 'PRE') {
+             if (currentSection) {
+                currentSection.items.push(el.outerHTML);
+            }
+        } else if (el.tagName === 'HR') {
+            if (currentSection) {
+                currentSection.items.push('<hr />');
             }
         }
     }

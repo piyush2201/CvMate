@@ -1,13 +1,14 @@
+
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   RadialBarChart,
   RadialBar,
   PolarAngleAxis,
   ResponsiveContainer,
 } from 'recharts';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Card, CardContent } from '../ui/card';
 import { Progress } from '../ui/progress';
 
 type ScoreDetails = {
@@ -87,20 +88,12 @@ export default function AtsScore({
   resumeText: string;
   jobDescription: string;
 }) {
-  const [score, setScore] = useState(0);
-  const [details, setDetails] = useState<ScoreDetails | null>(null);
-  
-  const { totalScore, details: scoreDetails } = useMemo(() => calculateAtsScore(resumeText, jobDescription), [resumeText, jobDescription]);
-
-  useEffect(() => {
-    setScore(totalScore);
-    setDetails(scoreDetails);
-  }, [totalScore, scoreDetails]);
+  const { totalScore, details } = useMemo(() => calculateAtsScore(resumeText, jobDescription), [resumeText, jobDescription]);
 
   const scoreColor =
-    score > 80 ? '#22c55e' : score > 50 ? '#f59e0b' : '#ef4444';
+    totalScore > 80 ? '#22c55e' : totalScore > 50 ? '#f59e0b' : '#ef4444';
 
-  const chartData = [{ name: 'ATS Score', value: score, fill: scoreColor }];
+  const chartData = [{ name: 'ATS Score', value: totalScore, fill: scoreColor }];
 
   return (
     <div className="space-y-4">
@@ -136,7 +129,7 @@ export default function AtsScore({
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                  <span className="text-5xl font-bold font-headline" style={{ color: scoreColor }}>
-                  {score}
+                  {totalScore}
                 </span>
                 <span className="text-muted-foreground">ATS Score</span>
               </div>
