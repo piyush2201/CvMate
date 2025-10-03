@@ -18,6 +18,7 @@ const defaultJobDescription = defaultTemplate?.jobDescription ?? '';
 export default function ResumeCraftMain() {
   const [resumeText, setResumeText] = useState(defaultResume);
   const [jobDescription, setJobDescription] = useState(defaultJobDescription);
+  const [template, setTemplate] = useState('classic');
   const resumePreviewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -26,13 +27,28 @@ export default function ResumeCraftMain() {
     setIsDownloading(true);
 
     try {
-      const canvas = await html2canvas(resumePreviewRef.current, {
-        scale: 2, // Higher scale for better quality
+       // Temporarily remove shadow for capture
+      const previewElement = resumePreviewRef.current.firstChild as HTMLElement;
+      if (previewElement) {
+        previewElement.style.boxShadow = 'none';
+      }
+
+      const canvas = await html2canvas(resumePreviewForDownload.current, {
+        scale: 3, // Increased scale for better quality
         useCORS: true,
         logging: false,
+        width: resumePreviewForDownload.current.offsetWidth,
+        height: resumePreviewForDownload.current.offsetHeight,
+        windowWidth: resumePreviewForDownload.current.scrollWidth,
+        windowHeight: resumePreviewForDownload.current.scrollHeight,
       });
 
-      const imgData = canvas.toDataURL('image/png');
+       // Restore shadow after capture
+      if (previewElement) {
+        previewElement.style.boxShadow = '';
+      }
+
+      const imgData = canvas.toDataURL('image/png', 1.0);
       
       const pdf = new jsPDF({
         orientation: 'portrait',
@@ -43,23 +59,25 @@ export default function ResumeCraftMain() {
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
       
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-      const ratio = imgHeight / imgWidth;
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const ratio = canvasHeight / canvasWidth;
       
-      let finalImgWidth = pdfWidth;
-      let finalImgHeight = pdfWidth * ratio;
-      
-      if (finalImgHeight > pdfHeight) {
-        finalImgHeight = pdfHeight;
-        finalImgWidth = pdfHeight / ratio;
+      let finalWidth = pdfWidth;
+      let finalHeight = pdfWidth * ratio;
+
+      // If the content is taller than one page, we need to handle it.
+      // For simplicity, this implementation will scale to fit one page.
+      if (finalHeight > pdfHeight) {
+          finalHeight = pdfHeight;
+          finalWidth = pdfHeight / ratio;
       }
+      
+      const x = (pdfWidth - finalWidth) / 2;
 
-      const x = (pdfWidth - finalImgWidth) / 2;
-      const y = 0; // Start from top
-
-      pdf.addImage(imgData, 'PNG', x, y, finalImgWidth, finalImgHeight);
+      pdf.addImage(imgData, 'PNG', x, 0, finalWidth, finalHeight);
       pdf.save('resume.pdf');
+
     } catch (error) {
       console.error('Error generating PDF:', error);
     } finally {
@@ -67,13 +85,20 @@ export default function ResumeCraftMain() {
     }
   };
 
+  // We need a separate ref for the hidden preview for download
+  // to ensure it's fully rendered at A4 aspect ratio without scrollbars
+  const resumePreviewForDownload = useRef<HTMLDivElement>(null);
+
   return (
+    <>
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
       <EditorPanel
         resumeText={resumeText}
         setResumeText={setResumeText}
         jobDescription={jobDescription}
         setJobDescription={setJobDescription}
+        template={template}
+        setTemplate={setTemplate}
       />
       <div className="md:sticky top-8">
         <Card className="h-auto lg:h-[calc(100vh-6rem)]">
@@ -92,11 +117,19 @@ export default function ResumeCraftMain() {
           </CardHeader>
           <ScrollArea className="h-full w-full">
             <CardContent className="p-2 sm:p-4 md:p-6">
-                <ResumePreview resumeText={resumeText} ref={resumePreviewRef} />
+                <ResumePreview resumeText={resumeText} template={template} ref={resumePreviewRef} />
             </CardContent>
           </ScrollArea>
         </Card>
       </div>
     </div>
+    
+    {/* Hidden element for PDF generation */}
+    <div className="absolute -z-10 -left-[9999px] top-0">
+        <div ref={resumePreviewForDownload} style={{ width: '827px' /* A4 width in pixels at 96 DPI */ }}>
+            <ResumePreview resumeText={resumeText} template={template} />
+        </div>
+    </div>
+    </>
   );
 }

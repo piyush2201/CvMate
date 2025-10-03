@@ -4,7 +4,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Files, Briefcase, Palette } from 'lucide-react';
+import { FileScan, Bot, Briefcase, Palette } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -20,6 +20,8 @@ type EditorPanelProps = {
   setResumeText: Dispatch<SetStateAction<string>>;
   jobDescription: string;
   setJobDescription: Dispatch<SetStateAction<string>>;
+  template: string;
+  setTemplate: Dispatch<SetStateAction<string>>;
 };
 
 export default function EditorPanel({
@@ -27,6 +29,8 @@ export default function EditorPanel({
   setResumeText,
   jobDescription,
   setJobDescription,
+  template,
+  setTemplate,
 }: EditorPanelProps) {
 
   const handleRoleChange = (roleId: string) => {
@@ -38,12 +42,6 @@ export default function EditorPanel({
       }
     }
   };
-  
-  const handleTemplateChange = (templateId: string) => {
-    // This is a placeholder for future template/styling changes.
-    console.log("Template changed to:", templateId);
-  };
-
 
   return (
     <div className="space-y-8">
@@ -73,14 +71,14 @@ export default function EditorPanel({
               </div>
                <div className="grid w-full gap-1.5">
                 <Label htmlFor="template-select" className="flex items-center gap-2"><Palette className="h-4 w-4"/>Select a Template</Label>
-                <Select onValueChange={handleTemplateChange} defaultValue="classic-professional">
+                <Select onValueChange={setTemplate} defaultValue={template}>
                   <SelectTrigger id="template-select">
                     <SelectValue placeholder="Select a template" />
                   </SelectTrigger>
                   <SelectContent>
-                     <SelectItem value="classic-professional">Classic Professional</SelectItem>
-                     <SelectItem value="modern-clean">Modern & Clean</SelectItem>
-                     <SelectItem value="creative-bold">Creative & Bold</SelectItem>
+                     <SelectItem value="classic">Classic Professional</SelectItem>
+                     <SelectItem value="modern">Modern & Clean</SelectItem>
+                     <SelectItem value="creative">Creative & Bold</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

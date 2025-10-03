@@ -1,7 +1,7 @@
 export const templates = [
     {
       id: 'default',
-      name: 'Classic Professional',
+      name: 'Software Engineer',
       jobDescription: `Job Title: Software Engineer
 
 We are looking for a skilled Software Engineer to join our team.
