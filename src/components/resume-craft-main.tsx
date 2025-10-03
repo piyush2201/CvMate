@@ -23,12 +23,11 @@ export default function ResumeCraftMain() {
   const [profilePicture, setProfilePicture] = useState<string | null>(null);
   const resumePreviewRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
-  const [_, setForceRender] = useState(0);
+  const [key, setKey] = useState(0);
 
 
   const handleReload = () => {
-    // Toggling a state variable is a common way to force a re-render of a component and its children.
-    setForceRender(c => c + 1);
+    setKey(prevKey => prevKey + 1);
   };
 
   const handleDownload = async () => {
@@ -133,7 +132,7 @@ export default function ResumeCraftMain() {
           </CardHeader>
           <ScrollArea className="h-full w-full">
             <CardContent className="p-2 sm:p-4 md:p-6">
-                <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} ref={resumePreviewRef} />
+                <ResumePreview key={key} resumeText={resumeText} template={template} profilePicture={profilePicture} ref={resumePreviewRef} />
             </CardContent>
           </ScrollArea>
         </Card>

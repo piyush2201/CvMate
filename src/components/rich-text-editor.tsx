@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEditor, EditorContent, BubbleMenu } from '@tiptap/react';
@@ -247,14 +248,13 @@ const RichTextEditor = ({
   });
 
   useEffect(() => {
-    if (editor && editor.isFocused) {
+    if (!editor) {
       return;
     }
-    const isSame = htmlToMarkdown(editor?.getHTML() || '') === content;
-    if (isSame) {
-      return;
+    const currentContent = htmlToMarkdown(editor.getHTML());
+    if (currentContent !== content) {
+      editor.commands.setContent(content, false);
     }
-    editor?.commands.setContent(content, false);
   }, [content, editor]);
 
   return (
@@ -291,5 +291,3 @@ const RichTextEditor = ({
 };
 
 export default RichTextEditor;
-
-    
