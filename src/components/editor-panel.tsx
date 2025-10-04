@@ -192,7 +192,7 @@ export default function EditorPanel({
                         <FileScan className="h-6 w-6" /> Start Here
                     </div>
                 </AccordionTrigger>
-                <AccordionContent className="p-4 pt-0">
+                <AccordionContent className="p-4 pt-0 bg-secondary/30">
                     <div className="space-y-6">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="grid w-full gap-1.5">
@@ -299,7 +299,7 @@ export default function EditorPanel({
                         <BookOpen className="h-6 w-6" /> Content
                     </div>
                 </AccordionTrigger>
-                <AccordionContent className="p-4 pt-0">
+                <AccordionContent className="p-4 pt-0 bg-secondary/30">
                     <div className="space-y-6">
                         <div className="grid w-full gap-1.5">
                             <Label htmlFor="resume-text">Resume Content</Label>
@@ -328,7 +328,7 @@ export default function EditorPanel({
                         <Bot className="h-6 w-6" /> AI Assistant
                     </div>
                 </AccordionTrigger>
-                <AccordionContent className="p-4 pt-0">
+                <AccordionContent className="p-4 pt-0 bg-secondary/30">
                     <AIAssistant resumeText={resumeText} jobDescription={jobDescription} />
                 </AccordionContent>
             </AccordionItem>
