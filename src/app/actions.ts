@@ -70,21 +70,22 @@ function toHtml(parsed: GeneratedResume): string {
             let hasList = false;
             section.items.forEach(item => {
                 if(typeof item === 'string') {
-                    if (item.startsWith('* ') || item.startsWith('- ')) {
+                    // Check if it's a list item
+                    if (item.trim().startsWith('* ') || item.trim().startsWith('- ')) {
                         if (!hasList) {
                             html += '<ul>';
                             hasList = true;
                         }
-                        html += `<li>${item.substring(2)}</li>`;
-                    } else {
-                         if (hasList) {
+                        html += `<li>${item.substring(item.indexOf(' ')+1)}</li>`;
+                    } else { // It's a paragraph
+                        if (hasList) {
                             html += '</ul>';
                             hasList = false;
                         }
                         html += `<p>${item}</p>`;
                     }
-                } else {
-                     if (hasList) {
+                } else { // It's a structured item (Experience, etc.)
+                    if (hasList) {
                         html += '</ul>';
                         hasList = false;
                     }
@@ -107,7 +108,7 @@ function toHtml(parsed: GeneratedResume): string {
                     }
                 }
             });
-            if (hasList) {
+            if (hasList) { // Close any open list at the end of a section
                 html += '</ul>';
             }
         }
