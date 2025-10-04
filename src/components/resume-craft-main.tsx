@@ -38,13 +38,12 @@ export default function ResumeCraftMain() {
       const previewElement = resumePreviewForDownload.current;
       const originalBoxShadow = (previewElement.firstChild as HTMLElement)?.style.boxShadow;
       
-      // Temporarily remove shadow for capture
       if (previewElement.firstChild as HTMLElement) {
         (previewElement.firstChild as HTMLElement).style.boxShadow = 'none';
       }
       
       const canvas = await html2canvas(previewElement, {
-        scale: 4, // Higher scale for better quality
+        scale: 2, // Use a lower scale to balance quality and file size
         useCORS: true,
         logging: false,
         width: previewElement.offsetWidth,
@@ -53,12 +52,11 @@ export default function ResumeCraftMain() {
         windowHeight: previewElement.scrollHeight,
       });
   
-      // Restore shadow after capture
       if (previewElement.firstChild as HTMLElement) {
         (previewElement.firstChild as HTMLElement).style.boxShadow = originalBoxShadow;
       }
   
-      const imgData = canvas.toDataURL('image/png');
+      const imgData = canvas.toDataURL('image/jpeg', 0.95); // Use JPEG with high quality
       
       const pdf = new jsPDF({
         orientation: 'portrait',
@@ -71,11 +69,20 @@ export default function ResumeCraftMain() {
       
       const imgWidth = canvas.width;
       const imgHeight = canvas.height;
-      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-      const imgX = (pdfWidth - imgWidth * ratio) / 2;
+      const ratio = imgWidth / imgHeight;
+      
+      let newImgWidth = pdfWidth;
+      let newImgHeight = newImgWidth / ratio;
+
+      if (newImgHeight > pdfHeight) {
+          newImgHeight = pdfHeight;
+          newImgWidth = newImgHeight * ratio;
+      }
+
+      const imgX = (pdfWidth - newImgWidth) / 2;
       const imgY = 0;
   
-      pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+      pdf.addImage(imgData, 'JPEG', imgX, imgY, newImgWidth, newImgHeight);
       pdf.save('resume.pdf');
   
     } catch (error) {
