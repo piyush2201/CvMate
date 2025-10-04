@@ -1,3 +1,4 @@
+
 import { ParsedResume } from '@/lib/resume-parser-client';
 import { Mail, Phone, Linkedin, MapPin, Globe } from 'lucide-react';
 import Image from 'next/image';
@@ -58,7 +59,7 @@ const ResumePreviewCreative = ({ parsedResume, profilePicture, onSectionClick }:
           </div>
         </div>
 
-        <div className="mt-8 flex-grow">
+        <div className="mt-8">
             {summarySection && (
                 <div className="mb-6">
                     <h2 
