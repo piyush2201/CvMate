@@ -29,13 +29,21 @@ const AppHeader = memo(({ resumeText, debouncedResumeText, template, profilePict
         try {
           const previewElement = resumePreviewForDownload.current;
           
+          // A4 page dimensions in points (pt)
+          const a4Width = 595.28;
+          const a4Height = 841.89;
+
           const canvas = await html2canvas(previewElement, {
-            scale: 2,
+            scale: 3, // Use a higher scale for better resolution
             useCORS: true,
             logging: false,
+            width: previewElement.offsetWidth,
+            height: previewElement.offsetHeight,
+            windowWidth: previewElement.scrollWidth,
+            windowHeight: previewElement.scrollHeight,
           });
             
-          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+          const imgData = canvas.toDataURL('image/png', 1.0);
           
           const pdf = new jsPDF({
             orientation: 'portrait',
@@ -43,17 +51,27 @@ const AppHeader = memo(({ resumeText, debouncedResumeText, template, profilePict
             format: 'a4',
           });
       
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = pdf.internal.pageSize.getHeight();
+          const canvasWidth = canvas.width;
+          const canvasHeight = canvas.height;
           
-          const imgWidth = canvas.width;
-          const imgHeight = canvas.height;
+          const canvasAspectRatio = canvasWidth / canvasHeight;
+          const pageAspectRatio = a4Width / a4Height;
           
-          const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-          const imgX = (pdfWidth - imgWidth * ratio) / 2;
-          const imgY = 0;
-      
-          pdf.addImage(imgData, 'JPEG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+          let pdfImgWidth = a4Width;
+          let pdfImgHeight = a4Height;
+
+          // Fit content to page, handling both oversized and undersized content
+          if (canvasAspectRatio > pageAspectRatio) {
+            pdfImgHeight = a4Width / canvasAspectRatio;
+          } else {
+            pdfImgWidth = a4Height * canvasAspectRatio;
+          }
+           
+          // Center the image on the page
+          const x = (a4Width - pdfImgWidth) / 2;
+          const y = (a4Height - pdfImgHeight) / 2;
+
+          pdf.addImage(imgData, 'PNG', x, y, pdfImgWidth, pdfImgHeight);
           pdf.save('resume.pdf');
       
         } catch (error) {
@@ -89,8 +107,8 @@ const AppHeader = memo(({ resumeText, debouncedResumeText, template, profilePict
       </div>
     </header>
 
-     {/* Hidden element for PDF generation, sized to A4 aspect ratio */}
-     <div className="fixed -z-10 -left-[9999px] top-0" style={{ width: '827px', overflow: 'visible' }}>
+     {/* Hidden element for PDF generation */}
+     <div className="fixed -z-10 -left-[9999px] top-0 w-[8.27in]">
         <div ref={resumePreviewForDownload}>
             <ResumePreview resumeText={debouncedResumeText} template={template} profilePicture={profilePicture} />
         </div>
