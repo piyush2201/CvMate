@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'ResumeCraft AI',
+  title: 'CvMate',
   description: 'Create and enhance your resume with AI-powered tools.',
 };
 
