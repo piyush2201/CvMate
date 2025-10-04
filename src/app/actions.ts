@@ -18,9 +18,10 @@ export async function getKeywords(prevState: any, formData: FormData) {
   });
 
   if (!validatedFields.success) {
-    return {
-      error: validatedFields.error.flatten().fieldErrors.jobDescription?.[0] || validatedFields.error.flatten().fieldErrors.resumeText?.[0] || 'Invalid input.',
-    };
+    const errorMessage = validatedFields.error.flatten().fieldErrors.jobDescription?.[0] 
+                      || validatedFields.error.flatten().fieldErrors.resumeText?.[0] 
+                      || 'Invalid input.';
+    return { error: errorMessage };
   }
 
   try {
@@ -44,9 +45,8 @@ export async function getRecommendations(prevState: any, formData: FormData) {
   });
 
   if (!validatedFields.success) {
-    return {
-      error: validatedFields.error.flatten().fieldErrors.resumeText?.[0] || 'Invalid input.',
-    };
+    const errorMessage = validatedFields.error.flatten().fieldErrors.resumeText?.[0] || 'Invalid input.';
+    return { error: errorMessage };
   }
 
   try {
@@ -67,7 +67,30 @@ function toHtml(parsed: GeneratedResume): string {
 
     parsed.sections.forEach(section => {
         html += `<h2>${section.title}</h2>`;
-        if (section.items) {
+        if (!section.items) return;
+
+        // Handle skills section as a special case to ensure it's always a list
+        if (section.title.toLowerCase().includes('skills')) {
+            html += '<ul>';
+            section.items.forEach(item => {
+                let skillText = '';
+                if (typeof item === 'string') {
+                    skillText = item.trim();
+                    // Remove leading bullet characters if they exist
+                    if (skillText.startsWith('* ') || skillText.startsWith('- ')) {
+                        skillText = skillText.substring(2);
+                    }
+                } else if (item.title) {
+                    // This is a fallback for unexpectedly structured skills
+                    skillText = item.title;
+                }
+                if (skillText) {
+                    html += `<li>${skillText}</li>`;
+                }
+            });
+            html += '</ul>';
+        } else {
+            // Existing logic for all other sections
             let hasList = false;
             section.items.forEach(item => {
                 if(typeof item === 'string') {
@@ -129,9 +152,8 @@ export async function generateResumeForRoleAction(prevState: any, formData: Form
     });
 
     if (!validatedFields.success) {
-        return {
-            error: validatedFields.error.flatten().fieldErrors.jobTitle?.[0] || 'Invalid input.',
-        };
+      const errorMessage = validatedFields.error.flatten().fieldErrors.jobTitle?.[0] || 'Invalid input.';
+      return { error: errorMessage };
     }
 
     try {
