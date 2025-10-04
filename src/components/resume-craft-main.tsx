@@ -32,6 +32,9 @@ export default function ResumeCraftMain() {
   const handleDownload = async () => {
     if (!resumePreviewForDownload.current) return;
     setIsDownloading(true);
+
+    // Add a small delay to allow the DOM to update with new content
+    await new Promise(resolve => setTimeout(resolve, 100));
   
     try {
       const previewElement = resumePreviewForDownload.current;
