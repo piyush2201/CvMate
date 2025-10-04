@@ -45,7 +45,7 @@ export default function ResumeCraftMain() {
       }
       
       const canvas = await html2canvas(previewElement, {
-        scale: 2, 
+        scale: 2,
         useCORS: true,
         logging: false,
         width: previewElement.offsetWidth,
