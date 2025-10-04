@@ -61,7 +61,7 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
       if (!isClient) {
         return <Skeleton className="w-full aspect-[210/297]" />;
       }
-      const props = { parsedResume, onSectionClick, profilePicture };
+      const props = { parsedResume, onSectionClick: handleSectionClick, profilePicture };
       switch (template) {
         case 'modern':
           return <ResumePreviewModern {...props} />;
