@@ -1,3 +1,4 @@
+
 import { ParsedResume } from '@/lib/resume-parser-client';
 import { Mail, Phone, Linkedin, MapPin, Globe, Github } from 'lucide-react';
 import React from 'react';

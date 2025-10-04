@@ -27,9 +27,9 @@ export async function getKeywords(prevState: any, formData: FormData) {
   try {
     const result = await getAIKeywordSuggestions(validatedFields.data);
     return { data: result.keywordSuggestions };
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
-    return { error: 'Failed to get AI suggestions. Please try again.' };
+    return { error: error.message || 'Failed to get AI suggestions. Please try again.' };
   }
 }
 
@@ -52,9 +52,9 @@ export async function getRecommendations(prevState: any, formData: FormData) {
   try {
     const result = await getPersonalizedRecommendations(validatedFields.data);
     return { data: result.recommendations };
-  } catch (error) {
+  } catch (error: any) {
     console.error(error);
-    return { error: 'Failed to get AI recommendations. Please try again.' };
+    return { error: error.message || 'Failed to get AI recommendations. Please try again.' };
   }
 }
 
@@ -156,8 +156,8 @@ export async function generateResumeForRoleAction(prevState: any, formData: Form
         const result = await generateResumeForRole(validatedFields.data);
         const html = toHtml(result);
         return { data: html };
-    } catch (error) {
+    } catch (error: any) {
         console.error(error);
-        return { error: 'Failed to generate AI resume. Please try again.' };
+        return { error: error.message || 'Failed to generate AI resume. Please try again.' };
     }
 }

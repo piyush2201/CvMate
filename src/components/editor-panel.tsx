@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User, X, Wand2, BookOpen, ChevronsUpDown, Lightbulb, Award } from 'lucide-react';
+import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User, X, Wand2, BookOpen, ChevronsUpDown } from 'lucide-react';
 import {
   Select,
   SelectContent,
