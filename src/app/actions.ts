@@ -69,10 +69,9 @@ function toHtml(parsed: GeneratedResume): string {
         html += `<h2>${section.title}</h2>`;
         if (!section.items) return;
 
-        // Handle skills section as a special case to ensure it's always a list
+        // Handle skills section as a special case to format as a paragraph
         if (section.title.toLowerCase().includes('skills')) {
-            html += '<ul>';
-            section.items.forEach(item => {
+            const skillsText = section.items.map(item => {
                 let skillText = '';
                 if (typeof item === 'string') {
                     skillText = item.trim();
@@ -81,14 +80,11 @@ function toHtml(parsed: GeneratedResume): string {
                         skillText = skillText.substring(2);
                     }
                 } else if (item.title) {
-                    // This is a fallback for unexpectedly structured skills
                     skillText = item.title;
                 }
-                if (skillText) {
-                    html += `<li>${skillText}</li>`;
-                }
-            });
-            html += '</ul>';
+                return skillText;
+            }).filter(Boolean).join(', ');
+            html += `<p>${skillsText}</p>`;
         } else {
             // Existing logic for all other sections
             let hasList = false;
