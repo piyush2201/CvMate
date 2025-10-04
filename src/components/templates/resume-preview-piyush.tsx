@@ -1,5 +1,6 @@
 import { ParsedResume } from '@/lib/resume-parser-client';
 import { Mail, Phone, Linkedin, MapPin, Globe, Github } from 'lucide-react';
+import React from 'react';
 
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
@@ -10,7 +11,7 @@ const renderContactInfo = (contactLines: string[]) => {
   return (
     <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 text-xs text-gray-600">
       {contactLines.map((line, index) => {
-        let icon = null;
+        let icon: React.ReactNode | null = null;
         const lowerLine = line.toLowerCase();
         if (lowerLine.includes('@')) icon = <Mail className="w-3 h-3 mr-1.5" />;
         else if (lowerLine.match(/\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/)) icon = <Phone className="w-3 h-3 mr-1.5" />;
@@ -18,15 +19,20 @@ const renderContactInfo = (contactLines: string[]) => {
         else if (lowerLine.includes('github.com')) icon = <Github className="w-3 h-3 mr-1.5" />;
         else if (lowerLine.includes(',')) icon = <MapPin className="w-3 h-3 mr-1.5" />;
         else if (lowerLine.includes('http')) icon = <Globe className="w-3 h-3 mr-1.5" />;
-
+        
         if (line.trim().startsWith('<a')) {
           const tempDiv = document.createElement('div');
           tempDiv.innerHTML = line;
           const anchor = tempDiv.firstElementChild;
-          if(anchor){
-            anchor.classList.add('flex', 'items-center', 'hover:text-primary');
-            const iconHTML = icon ? (icon.type as any).render().props.children.map((c:any) => c.props).reduce((acc:string, val:any) => acc + `<${val.as} class="${val.className}" width="${val.width}" height="${val.height}" fill="${val.fill}" stroke="${val.stroke}" stroke-width="${val.strokeWidth}" stroke-linecap="${val.strokeLinecap}" stroke-linejoin="${val.strokeLinejoin}">${val.children.map((child:any)=>`<${child.as} ${Object.keys(child.props).map(p=>`${p}="${child.props[p]}"`).join(" ")}/>`).join("")}</${val.as}>`, "") : ""
-            return <span key={index} className="flex items-center" dangerouslySetInnerHTML={{ __html: anchor.outerHTML.replace('">', `">${iconHTML}`) }} />;
+          if (anchor) {
+            const href = anchor.getAttribute('href') || '#';
+            const text = anchor.innerHTML;
+            return (
+              <a href={href} target="_blank" rel="noopener noreferrer" key={index} className="flex items-center hover:text-primary">
+                {icon}
+                <span dangerouslySetInnerHTML={{ __html: text }} />
+              </a>
+            );
           }
         }
         
