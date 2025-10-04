@@ -1,8 +1,8 @@
-// @ts-nocheck
 'use server';
 
 import { getAIKeywordSuggestions } from '@/ai/flows/ai-keyword-suggestions';
 import { getPersonalizedRecommendations } from '@/ai/flows/personalized-resume-recommendations';
+import { generateResumeForRole, type GeneratedResume } from '@/ai/flows/role-based-resume-generator';
 import { z } from 'zod';
 
 const keywordSchema = z.object({
@@ -55,4 +55,89 @@ export async function getRecommendations(prevState: any, formData: FormData) {
     console.error(error);
     return { error: 'Failed to get AI recommendations. Please try again.' };
   }
+}
+
+
+function toHtml(parsed: GeneratedResume): string {
+    let html = `<h1>${parsed.name}</h1>`;
+    if (parsed.contactInfo && parsed.contactInfo.length > 0) {
+        html += `<p>${parsed.contactInfo.join(' | ')}</p>`;
+    }
+
+    parsed.sections.forEach(section => {
+        html += `<h2>${section.title}</h2>`;
+        if (section.items) {
+            let hasList = false;
+            section.items.forEach(item => {
+                if(typeof item === 'string') {
+                    if (item.startsWith('* ') || item.startsWith('- ')) {
+                        if (!hasList) {
+                            html += '<ul>';
+                            hasList = true;
+                        }
+                        html += `<li>${item.substring(2)}</li>`;
+                    } else {
+                        if (hasList) {
+                            html += '</ul>';
+                            hasList = false;
+                        }
+                        html += `<p>${item}</p>`;
+                    }
+                } else {
+                    if (hasList) {
+                        html += '</ul>';
+                        hasList = false;
+                    }
+                    if (item.title) {
+                        html += `<h3>${item.title}`;
+                        if (item.dateRange) {
+                            html += ` | ${item.dateRange}`;
+                        }
+                        html += '</h3>';
+                    }
+                    if (item.subtitle) {
+                        html += `<h4>${item.subtitle}</h4>`;
+                    }
+                    if (item.points && item.points.length > 0) {
+                        html += '<ul>';
+                        item.points.forEach(point => {
+                            html += `<li>${point}</li>`;
+                        });
+                        html += '</ul>';
+                    }
+                }
+            });
+            if (hasList) {
+                html += '</ul>';
+            }
+        }
+    });
+
+    return html.trim();
+}
+
+
+const generateResumeSchema = z.object({
+  jobTitle: z.string().min(1, 'Job title is required.'),
+});
+
+export async function generateResumeForRoleAction(prevState: any, formData: FormData) {
+    const validatedFields = generateResumeSchema.safeParse({
+        jobTitle: formData.get('jobTitle'),
+    });
+
+    if (!validatedFields.success) {
+        return {
+            error: validatedFields.error.flatten().fieldErrors,
+        };
+    }
+
+    try {
+        const result = await generateResumeForRole(validatedFields.data);
+        const html = toHtml(result);
+        return { data: html };
+    } catch (error) {
+        console.error(error);
+        return { error: 'Failed to generate AI resume. Please try again.' };
+    }
 }

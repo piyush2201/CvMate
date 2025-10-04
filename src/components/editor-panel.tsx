@@ -3,10 +3,12 @@
 
 import type { Dispatch, SetStateAction } from 'react';
 import React from 'react';
+import { useActionState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User, X } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { FileScan, Bot, Briefcase, Palette, Upload, Loader2, User, X, Wand2 } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -20,6 +22,8 @@ import AIAssistant from './ai/ai-assistant';
 import { parseResumeAndConvertToMarkdown } from '@/lib/resume-parser';
 import { useToast } from '@/hooks/use-toast';
 import RichTextEditor from './rich-text-editor';
+import { generateResumeForRoleAction } from '@/app/actions';
+import { useFormStatus } from 'react-dom';
 
 
 type EditorPanelProps = {
@@ -34,6 +38,20 @@ type EditorPanelProps = {
 
 const templatesWithPhoto = ['creative', 'technical'];
 
+const initialState = {
+  data: null,
+  error: null,
+};
+
+function GenerateButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending} className="w-full">
+      {pending ? <Loader2 className="animate-spin" /> : <><Wand2 className="mr-2 h-4 w-4" /> Generate with AI</>}
+    </Button>
+  );
+}
+
 export default function EditorPanel({
   resumeText,
   setResumeText,
@@ -44,19 +62,44 @@ export default function EditorPanel({
   setProfilePicture,
 }: EditorPanelProps) {
   const [isParsing, setIsParsing] = React.useState(false);
+  const [selectedRole, setSelectedRole] = React.useState('default');
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const photoInputRef = React.useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
+  const [state, formAction] = useActionState(generateResumeForRoleAction, initialState);
+
+  useEffect(() => {
+    if (state.error) {
+      const errorMsg = typeof state.error === 'string' ? state.error : 'An unexpected error occurred.';
+      toast({
+        title: 'Error',
+        description: errorMsg,
+        variant: 'destructive',
+      });
+    }
+    if (state.data) {
+      setResumeText(state.data);
+      setJobDescription(''); // Clear job description as it's not relevant for generated resume
+      toast({
+        title: 'Resume Generated',
+        description: 'The AI has crafted a new resume for you.',
+      });
+    }
+  }, [state, toast, setResumeText, setJobDescription]);
+
   const showPhotoButtons = templatesWithPhoto.includes(template);
 
   const handleRoleChange = (roleId: string) => {
-    const selectedRole = templates.find(t => t.id === roleId);
-    if (selectedRole) {
-      setResumeText(selectedRole.data);
-      if (selectedRole.jobDescription) {
-        setJobDescription(selectedRole.jobDescription);
-      }
+    setSelectedRole(roleId);
+    if (roleId !== 'other') {
+        const selectedRoleTemplate = templates.find(t => t.id === roleId);
+        if (selectedRoleTemplate) {
+            setResumeText(selectedRoleTemplate.data);
+            if (selectedRoleTemplate.jobDescription) {
+                setJobDescription(selectedRoleTemplate.jobDescription);
+            }
+        }
     }
   };
 
@@ -152,7 +195,7 @@ export default function EditorPanel({
            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="grid w-full gap-1.5">
                 <Label htmlFor="role-select" className="flex items-center gap-2"><Briefcase className="h-4 w-4"/>Select a Role</Label>
-                <Select onValueChange={handleRoleChange} defaultValue="default">
+                <Select onValueChange={handleRoleChange} value={selectedRole}>
                   <SelectTrigger id="role-select">
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
@@ -162,6 +205,7 @@ export default function EditorPanel({
                         {template.name}
                       </SelectItem>
                     ))}
+                     <SelectItem value="other">Other...</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -184,6 +228,18 @@ export default function EditorPanel({
                 </Select>
               </div>
            </div>
+
+            {selectedRole === 'other' && (
+                <Card className="bg-secondary/50 p-4">
+                    <form action={formAction} className="space-y-4">
+                        <div className="grid w-full gap-1.5">
+                            <Label htmlFor="custom-role">Enter Job Title</Label>
+                            <Input id="custom-role" name="jobTitle" placeholder="e.g., 'Data Scientist'" />
+                        </div>
+                        <GenerateButton />
+                    </form>
+                </Card>
+            )}
 
            <div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
