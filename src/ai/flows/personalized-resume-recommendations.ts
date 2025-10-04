@@ -27,7 +27,8 @@ const PersonalizedRecommendationsOutputSchema = z.object({
 export async function getPersonalizedRecommendations(
   input: z.infer<typeof PersonalizedRecommendationsInputSchema>
 ): Promise<z.infer<typeof PersonalizedRecommendationsOutputSchema>> {
-  return personalizedRecommendationsFlow(input);
+  const {output} = await personalizedRecommendationsPrompt(input);
+  return output!;
 }
 
 const personalizedRecommendationsPrompt = ai.definePrompt({
@@ -51,15 +52,3 @@ Focus on suggesting actionable improvements related to:
 Return the recommendations as a numbered list.
 `,
 });
-
-const personalizedRecommendationsFlow = ai.defineFlow(
-  {
-    name: 'personalizedRecommendationsFlow',
-    inputSchema: PersonalizedRecommendationsInputSchema,
-    outputSchema: PersonalizedRecommendationsOutputSchema,
-  },
-  async input => {
-    const {output} = await personalizedRecommendationsPrompt(input);
-    return output!;
-  }
-);

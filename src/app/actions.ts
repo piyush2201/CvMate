@@ -67,27 +67,14 @@ function toHtml(parsed: GeneratedResume): string {
     parsed.sections.forEach(section => {
         html += `<h2>${section.title}</h2>`;
         if (section.items) {
-            let hasList = false;
             section.items.forEach(item => {
                 if(typeof item === 'string') {
-                    if (item.startsWith('* ') || item.startsWith('- ')) {
-                        if (!hasList) {
-                            html += '<ul>';
-                            hasList = true;
-                        }
-                        html += `<li>${item.substring(2)}</li>`;
+                    if(item.startsWith('<ul>')) {
+                         html += item;
                     } else {
-                        if (hasList) {
-                            html += '</ul>';
-                            hasList = false;
-                        }
                         html += `<p>${item}</p>`;
                     }
                 } else {
-                    if (hasList) {
-                        html += '</ul>';
-                        hasList = false;
-                    }
                     if (item.title) {
                         html += `<h3>${item.title}`;
                         if (item.dateRange) {
@@ -107,9 +94,6 @@ function toHtml(parsed: GeneratedResume): string {
                     }
                 }
             });
-            if (hasList) {
-                html += '</ul>';
-            }
         }
     });
 
