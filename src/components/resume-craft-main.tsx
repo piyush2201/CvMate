@@ -38,26 +38,13 @@ export default function ResumeCraftMain() {
   
     try {
       const previewElement = resumePreviewForDownload.current;
-      const originalBoxShadow = (previewElement.firstChild as HTMLElement)?.style.boxShadow;
-      
-      if (previewElement.firstChild as HTMLElement) {
-        (previewElement.firstChild as HTMLElement).style.boxShadow = 'none';
-      }
       
       const canvas = await html2canvas(previewElement, {
         scale: 2,
         useCORS: true,
         logging: false,
-        width: previewElement.offsetWidth,
-        height: previewElement.offsetHeight,
-        windowWidth: previewElement.scrollWidth,
-        windowHeight: previewElement.scrollHeight,
       });
-  
-      if (previewElement.firstChild as HTMLElement) {
-        (previewElement.firstChild as HTMLElement).style.boxShadow = originalBoxShadow;
-      }
-  
+        
       const imgData = canvas.toDataURL('image/jpeg', 0.95);
       
       const pdf = new jsPDF({
@@ -71,20 +58,12 @@ export default function ResumeCraftMain() {
       
       const imgWidth = canvas.width;
       const imgHeight = canvas.height;
-      const ratio = imgHeight / imgWidth;
       
-      let newImgWidth = pdfWidth;
-      let newImgHeight = newImgWidth * ratio;
-
-      if (newImgHeight > pdfHeight) {
-          newImgHeight = pdfHeight;
-          newImgWidth = newImgHeight / ratio;
-      }
-
-      const imgX = (pdfWidth - newImgWidth) / 2;
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      const imgX = (pdfWidth - imgWidth * ratio) / 2;
       const imgY = 0;
   
-      pdf.addImage(imgData, 'JPEG', imgX, imgY, newImgWidth, newImgHeight);
+      pdf.addImage(imgData, 'JPEG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
       pdf.save('resume.pdf');
   
     } catch (error) {
@@ -139,7 +118,7 @@ export default function ResumeCraftMain() {
     </div>
     
     {/* Hidden element for PDF generation, sized to A4 aspect ratio */}
-    <div className="absolute -z-10 -left-[9999px] top-0" style={{ width: '827px' /* A4 width at 96 DPI */ }}>
+    <div className="fixed -z-10 -left-[9999px] top-0" style={{ width: '827px', overflow: 'visible' }}>
       <div ref={resumePreviewForDownload}>
         <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} />
       </div>
