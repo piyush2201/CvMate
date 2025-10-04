@@ -1,128 +1,57 @@
 
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
-import { templates } from '@/lib/resume-templates';
-import { Button } from './ui/button';
-import { Download, Loader2, RefreshCw } from 'lucide-react';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
+import { ScrollArea } from './ui/scroll-area';
 
-const defaultTemplate = templates.find(t => t.id === 'default');
-const defaultResume = defaultTemplate?.data ?? '';
-const defaultJobDescription = defaultTemplate?.jobDescription ?? '';
+type ResumeCraftMainProps = {
+  resumeText: string;
+  setResumeText: Dispatch<SetStateAction<string>>;
+  jobDescription: string;
+  setJobDescription: Dispatch<SetStateAction<string>>;
+  template: string;
+  setTemplate: Dispatch<SetStateAction<string>>;
+  profilePicture: string | null;
+  setProfilePicture: Dispatch<SetStateAction<string | null>>;
+};
 
-export default function ResumeCraftMain() {
-  const [resumeText, setResumeText] = useState(defaultResume);
-  const [jobDescription, setJobDescription] = useState(defaultJobDescription);
-  const [template, setTemplate] = useState('chronological');
-  const [profilePicture, setProfilePicture] = useState<string | null>(null);
-  const resumePreviewRef = useRef<HTMLDivElement>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
-  
-  const [forceRender, setForceRender] = useState(0);
-
-  const handleReload = () => {
-    setForceRender(prev => prev + 1);
-  };
-
-  const handleDownload = async () => {
-    if (!resumePreviewForDownload.current) return;
-    setIsDownloading(true);
-
-    // Add a small delay to allow the DOM to update with new content
-    await new Promise(resolve => setTimeout(resolve, 100));
-  
-    try {
-      const previewElement = resumePreviewForDownload.current;
-      
-      const canvas = await html2canvas(previewElement, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-      });
-        
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'pt',
-        format: 'a4',
-      });
-  
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-      
-      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-      const imgX = (pdfWidth - imgWidth * ratio) / 2;
-      const imgY = 0;
-  
-      pdf.addImage(imgData, 'JPEG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
-      pdf.save('resume.pdf');
-  
-    } catch (error) {
-      console.error('Error generating PDF:', error);
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
-  // We need a separate ref for the hidden preview for download
-  // to ensure it's fully rendered at A4 aspect ratio without scrollbars
-  const resumePreviewForDownload = useRef<HTMLDivElement>(null);
+export default function ResumeCraftMain({
+  resumeText,
+  setResumeText,
+  jobDescription,
+  setJobDescription,
+  template,
+  setTemplate,
+  profilePicture,
+  setProfilePicture,
+}: ResumeCraftMainProps) {
 
   return (
-    <>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-      <EditorPanel
-        resumeText={resumeText}
-        setResumeText={setResumeText}
-        jobDescription={jobDescription}
-        setJobDescription={setJobDescription}
-        template={template}
-        setTemplate={setTemplate}
-        setProfilePicture={setProfilePicture}
-      />
-      <div className="md:sticky top-8">
-        <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center gap-2">
-              <CardTitle>Resume Preview</CardTitle>
-              <div className="flex items-center gap-2">
-                 <Button onClick={handleReload} variant="outline" size="icon">
-                    <RefreshCw className="h-4 w-4" />
-                    <span className="sr-only">Reload Preview</span>
-                 </Button>
-                <Button onClick={handleDownload} disabled={isDownloading}>
-                  {isDownloading ? (
-                    <Loader2 className="animate-spin" />
-                  ) : (
-                    <Download />
-                  )}
-                  Download PDF
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-            <CardContent>
-                <ResumePreview forceRender={forceRender} resumeText={resumeText} template={template} profilePicture={profilePicture} ref={resumePreviewRef} />
-            </CardContent>
-        </Card>
-      </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start h-full">
+      <ScrollArea className="h-full rounded-md border">
+        <div className="p-4">
+          <EditorPanel
+            resumeText={resumeText}
+            setResumeText={setResumeText}
+            jobDescription={jobDescription}
+            setJobDescription={setJobDescription}
+            template={template}
+            setTemplate={setTemplate}
+            setProfilePicture={setProfilePicture}
+          />
+        </div>
+      </ScrollArea>
+      <ScrollArea className="h-full rounded-md border">
+        <div className="p-4 bg-white">
+          <ResumePreview
+            resumeText={resumeText}
+            template={template}
+            profilePicture={profilePicture}
+          />
+        </div>
+      </ScrollArea>
     </div>
-    
-    {/* Hidden element for PDF generation, sized to A4 aspect ratio */}
-    <div className="fixed -z-10 -left-[9999px] top-0" style={{ width: '827px', overflow: 'visible' }}>
-      <div ref={resumePreviewForDownload}>
-        <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} />
-      </div>
-    </div>
-    </>
   );
 }
