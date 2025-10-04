@@ -7,12 +7,13 @@ import ResumePreviewCreative from './templates/resume-preview-creative';
 import ResumePreviewMinimalist from './templates/resume-preview-minimalist';
 import ResumePreviewTechnical from './templates/resume-preview-technical';
 import ResumePreviewChronological from './templates/resume-preview-chronological';
+import ResumePreviewPiyush from './templates/resume-preview-piyush';
 import { Skeleton } from './ui/skeleton';
 import { cn } from '@/lib/utils';
 
 type ResumePreviewProps = {
   resumeText: string; // This is html
-  template?: 'classic' | 'modern' | 'creative' | 'minimalist' | 'technical' | 'chronological';
+  template?: 'classic' | 'modern' | 'creative' | 'minimalist' | 'technical' | 'chronological' | 'piyush';
   profilePicture: string | null;
   forceRender?: number;
 };
@@ -72,6 +73,8 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
           return <ResumePreviewTechnical {...props} />;
         case 'chronological':
           return <ResumePreviewChronological {...props} />;
+        case 'piyush':
+          return <ResumePreviewPiyush {...props} />;
         case 'classic':
         default:
           return <ResumePreviewClassic {...props} />;
