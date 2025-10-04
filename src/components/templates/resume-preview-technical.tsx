@@ -40,7 +40,7 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture, onSectionClick }
   const otherSections = parsedResume.sections.filter(s => s.title.toLowerCase() !== 'skills');
 
   return (
-    <div className="bg-white p-8 shadow-lg aspect-[210/297] w-full text-gray-800 font-sans text-sm">
+    <div className="bg-white p-8 shadow-lg w-full text-gray-800 font-sans text-sm min-h-[297mm] overflow-y-auto">
       <div className="grid grid-cols-3 gap-8">
         {/* Left Column */}
         <div className="col-span-1 border-r border-gray-200 pr-6">

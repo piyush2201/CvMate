@@ -54,7 +54,7 @@ const renderContactInfo = (contactLines: string[]) => {
 
 const ResumePreviewCse = ({ parsedResume, onSectionClick }: ResumePreviewProps) => {
   return (
-    <div className="bg-white p-8 shadow-lg aspect-[210/297] w-full text-gray-800 font-sans text-[10pt] leading-normal">
+    <div className="bg-white p-8 shadow-lg w-full text-gray-800 font-sans text-[10pt] leading-normal min-h-[297mm] overflow-y-auto">
       <div className="text-center mb-4">
         <h1 className="text-3xl font-bold tracking-tight text-gray-900" dangerouslySetInnerHTML={{ __html: parsedResume.name }}></h1>
         {parsedResume.contactInfo.length > 0 && 

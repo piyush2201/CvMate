@@ -39,7 +39,7 @@ const ResumePreviewCreative = ({ parsedResume, profilePicture, onSectionClick }:
   const otherSections = parsedResume.sections.filter(s => s.title.toLowerCase() !== 'professional summary');
 
   return (
-    <div className="bg-white shadow-lg aspect-[210/297] w-full flex text-sm font-sans">
+    <div className="bg-white shadow-lg w-full flex text-sm font-sans min-h-[297mm] overflow-y-auto">
       {/* Left Column */}
       <div className="w-1/3 bg-gray-800 text-white p-6 flex flex-col">
         <div className="text-center mt-4">
