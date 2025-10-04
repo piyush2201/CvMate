@@ -35,27 +35,27 @@ export default function ResumeCraftMain() {
     setIsDownloading(true);
   
     try {
+      const previewElement = resumePreviewForDownload.current;
+      const originalBoxShadow = (previewElement.firstChild as HTMLElement)?.style.boxShadow;
+      
       // Temporarily remove shadow for capture
-      const previewElement = resumePreviewForDownload.current.firstChild as HTMLElement;
-      if (previewElement) {
-        previewElement.style.boxShadow = 'none';
-        previewElement.style.margin = '0';
+      if (previewElement.firstChild as HTMLElement) {
+        (previewElement.firstChild as HTMLElement).style.boxShadow = 'none';
       }
-  
-      const canvas = await html2canvas(resumePreviewForDownload.current, {
+      
+      const canvas = await html2canvas(previewElement, {
         scale: 3, // Higher scale for better quality
         useCORS: true,
         logging: false,
-        width: resumePreviewForDownload.current.offsetWidth,
-        height: resumePreviewForDownload.current.offsetHeight,
-        windowWidth: resumePreviewForDownload.current.scrollWidth,
-        windowHeight: resumePreviewForDownload.current.scrollHeight,
+        width: previewElement.offsetWidth,
+        height: previewElement.offsetHeight,
+        windowWidth: previewElement.scrollWidth,
+        windowHeight: previewElement.scrollHeight,
       });
   
       // Restore shadow after capture
-      if (previewElement) {
-        previewElement.style.boxShadow = '';
-        previewElement.style.margin = '';
+      if (previewElement.firstChild as HTMLElement) {
+        (previewElement.firstChild as HTMLElement).style.boxShadow = originalBoxShadow;
       }
   
       const imgData = canvas.toDataURL('image/jpeg', 1.0);
@@ -71,20 +71,21 @@ export default function ResumeCraftMain() {
       
       const canvasWidth = canvas.width;
       const canvasHeight = canvas.height;
-      
-      // Calculate the aspect ratio
-      const ratio = canvasHeight / canvasWidth;
-  
-      let finalHeight = pdfHeight;
-      let finalWidth = pdfHeight / ratio;
-  
-      if (finalWidth > pdfWidth) {
+      const canvasAspectRatio = canvasWidth / canvasHeight;
+      const pdfAspectRatio = pdfWidth / pdfHeight;
+
+      let finalWidth, finalHeight;
+
+      if (canvasAspectRatio > pdfAspectRatio) {
           finalWidth = pdfWidth;
-          finalHeight = pdfWidth * ratio;
+          finalHeight = pdfWidth / canvasAspectRatio;
+      } else {
+          finalHeight = pdfHeight;
+          finalWidth = pdfHeight * canvasAspectRatio;
       }
-      
+
       const x = (pdfWidth - finalWidth) / 2;
-      const y = 0;
+      const y = 0; // Top alignment
   
       pdf.addImage(imgData, 'JPEG', x, y, finalWidth, finalHeight);
       pdf.save('resume.pdf');
