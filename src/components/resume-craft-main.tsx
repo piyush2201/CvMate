@@ -5,6 +5,8 @@ import type { Dispatch, SetStateAction } from 'react';
 import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
 import { ScrollArea } from './ui/scroll-area';
+import AIAssistant from './ai/ai-assistant';
+import { Card } from './ui/card';
 
 type ResumeCraftMainProps = {
   resumeText: string;
@@ -43,15 +45,24 @@ export default function ResumeCraftMain({
           />
         </div>
       </ScrollArea>
-      <ScrollArea className="h-full rounded-md border">
-        <div className="p-4 bg-white">
-          <ResumePreview
-            resumeText={resumeText}
-            template={template}
-            profilePicture={profilePicture}
-          />
+      <ScrollArea className="h-full">
+        <div className="space-y-8">
+            <Card className="p-4">
+                 <AIAssistant resumeText={resumeText} jobDescription={jobDescription} />
+            </Card>
+            <Card className="border">
+                <div className="p-4 bg-white">
+                    <ResumePreview
+                        resumeText={resumeText}
+                        template={template}
+                        profilePicture={profilePicture}
+                    />
+                </div>
+            </Card>
         </div>
       </ScrollArea>
     </div>
   );
 }
+
+    

@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from './ui/button';
 import { templates } from '@/lib/resume-templates';
-import AIAssistant from './ai/ai-assistant';
 import { parseResumeAndConvertToMarkdown } from '@/lib/resume-parser';
 import { useToast } from '@/hooks/use-toast';
 import RichTextEditor from './rich-text-editor';
@@ -185,7 +184,7 @@ export default function EditorPanel({
 
   return (
     <div className="space-y-4" id="editor-panel">
-        <Accordion type="multiple" defaultValue={['start', 'content', 'ai']} className="w-full">
+        <Accordion type="multiple" defaultValue={['start', 'content']} className="w-full">
             <AccordionItem value="start">
                 <AccordionTrigger className="text-lg font-headline px-4">
                     <div className="flex items-center gap-2">
@@ -321,18 +320,9 @@ export default function EditorPanel({
                     </div>
                 </AccordionContent>
             </AccordionItem>
-
-            <AccordionItem value="ai">
-                <AccordionTrigger className="text-lg font-headline px-4">
-                    <div className="flex items-center gap-2">
-                        <Bot className="h-6 w-6" /> AI Assistant
-                    </div>
-                </AccordionTrigger>
-                <AccordionContent className="p-4 pt-0 bg-secondary/30">
-                    <AIAssistant resumeText={resumeText} jobDescription={jobDescription} />
-                </AccordionContent>
-            </AccordionItem>
         </Accordion>
     </div>
   );
 }
+
+    
