@@ -44,7 +44,7 @@ export default function ResumeCraftMain() {
       }
       
       const canvas = await html2canvas(previewElement, {
-        scale: 3, // Higher scale for better quality
+        scale: 4, // Higher scale for better quality
         useCORS: true,
         logging: false,
         width: previewElement.offsetWidth,
@@ -58,7 +58,7 @@ export default function ResumeCraftMain() {
         (previewElement.firstChild as HTMLElement).style.boxShadow = originalBoxShadow;
       }
   
-      const imgData = canvas.toDataURL('image/jpeg', 1.0);
+      const imgData = canvas.toDataURL('image/png');
       
       const pdf = new jsPDF({
         orientation: 'portrait',
@@ -69,25 +69,13 @@ export default function ResumeCraftMain() {
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
       
-      const canvasWidth = canvas.width;
-      const canvasHeight = canvas.height;
-      const canvasAspectRatio = canvasWidth / canvasHeight;
-      const pdfAspectRatio = pdfWidth / pdfHeight;
-
-      let finalWidth, finalHeight;
-
-      if (canvasAspectRatio > pdfAspectRatio) {
-          finalWidth = pdfWidth;
-          finalHeight = pdfWidth / canvasAspectRatio;
-      } else {
-          finalHeight = pdfHeight;
-          finalWidth = pdfHeight * canvasAspectRatio;
-      }
-
-      const x = (pdfWidth - finalWidth) / 2;
-      const y = 0; // Top alignment
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      const imgX = (pdfWidth - imgWidth * ratio) / 2;
+      const imgY = 0;
   
-      pdf.addImage(imgData, 'JPEG', x, y, finalWidth, finalHeight);
+      pdf.addImage(imgData, 'PNG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
       pdf.save('resume.pdf');
   
     } catch (error) {
