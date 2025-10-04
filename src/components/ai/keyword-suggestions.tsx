@@ -37,10 +37,9 @@ export default function KeywordSuggestions({
 
   useEffect(() => {
     if (state.error) {
-      const errorMsg = typeof state.error === 'string' ? state.error : 'An unexpected error occurred.';
       toast({
         title: 'Error',
-        description: errorMsg,
+        description: state.error,
         variant: 'destructive',
       });
     }

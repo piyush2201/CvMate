@@ -19,7 +19,7 @@ export async function getKeywords(prevState: any, formData: FormData) {
 
   if (!validatedFields.success) {
     return {
-      error: validatedFields.error.flatten().fieldErrors,
+      error: validatedFields.error.flatten().fieldErrors.jobDescription?.[0] || validatedFields.error.flatten().fieldErrors.resumeText?.[0] || 'Invalid input.',
     };
   }
 
@@ -45,7 +45,7 @@ export async function getRecommendations(prevState: any, formData: FormData) {
 
   if (!validatedFields.success) {
     return {
-      error: validatedFields.error.flatten().fieldErrors,
+      error: validatedFields.error.flatten().fieldErrors.resumeText?.[0] || 'Invalid input.',
     };
   }
 
@@ -130,7 +130,7 @@ export async function generateResumeForRoleAction(prevState: any, formData: Form
 
     if (!validatedFields.success) {
         return {
-            error: validatedFields.error.flatten().fieldErrors,
+            error: validatedFields.error.flatten().fieldErrors.jobTitle?.[0] || 'Invalid input.',
         };
     }
 

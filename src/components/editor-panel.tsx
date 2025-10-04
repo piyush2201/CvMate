@@ -24,7 +24,6 @@ import RichTextEditor from './rich-text-editor';
 import { generateResumeForRoleAction } from '@/app/actions';
 import { useFormStatus } from 'react-dom';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
-import AIAssistant from './ai/ai-assistant';
 
 
 type EditorPanelProps = {
@@ -72,10 +71,9 @@ export default function EditorPanel({
 
   useEffect(() => {
     if (state.error) {
-      const errorMsg = typeof state.error === 'string' ? state.error : 'An unexpected error occurred.';
       toast({
         title: 'Error',
-        description: errorMsg,
+        description: state.error,
         variant: 'destructive',
       });
     }
