@@ -10,11 +10,12 @@ import ResumePreview from './resume-preview';
 
 type AppHeaderProps = {
     resumeText: string;
+    debouncedResumeText: string;
     template: string;
     profilePicture: string | null;
 }
 
-const AppHeader = memo(({ resumeText, template, profilePicture }: AppHeaderProps) => {
+const AppHeader = memo(({ resumeText, debouncedResumeText, template, profilePicture }: AppHeaderProps) => {
     const resumePreviewForDownload = useRef<HTMLDivElement>(null);
     const [isDownloading, setIsDownloading] = useState(false);
 
@@ -91,7 +92,7 @@ const AppHeader = memo(({ resumeText, template, profilePicture }: AppHeaderProps
      {/* Hidden element for PDF generation, sized to A4 aspect ratio */}
      <div className="fixed -z-10 -left-[9999px] top-0" style={{ width: '827px', overflow: 'visible' }}>
         <div ref={resumePreviewForDownload}>
-            <ResumePreview resumeText={resumeText} template={template} profilePicture={profilePicture} />
+            <ResumePreview resumeText={debouncedResumeText} template={template} profilePicture={profilePicture} />
         </div>
     </div>
     </>

@@ -22,7 +22,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-screen">
-      <AppHeader resumeText={debouncedResumeText} template={template} profilePicture={profilePicture} />
+      <AppHeader resumeText={resumeText} debouncedResumeText={debouncedResumeText} template={template} profilePicture={profilePicture} />
       <main className="flex-1 overflow-hidden">
         <ResumeCraftMain 
           resumeText={resumeText} 
