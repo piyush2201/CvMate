@@ -47,11 +47,10 @@ const resumeGeneratorPrompt = ai.definePrompt({
 The resume should include the following sections, all tailored to the role of a "{{jobTitle}}":
 - A plausible name and contact information.
 - A "Professional Summary" section (2-3 sentences).
-- A "Skills" section with relevant keywords (languages, frameworks, tools).
+- A "Skills" section with relevant keywords. The items for this section should be an array of strings, each starting with a bullet point (*).
 - An "Experience" section with 1-2 realistic job entries, including company, role, dates, and 2-3 impactful bullet points for each.
-- A "Projects" section with 1 relevant project.
 - An "Education" section with a plausible degree and university.
-- An optional "Certifications" section with 1-2 relevant certifications if applicable to the role.
+- An optional "Projects" or "Certifications" section with 1-2 relevant items if applicable to the role.
 
 Generate content that is high-quality, concise, and typical for a candidate in this role. Use clear, standard headings. Make up realistic company names, project details, and accomplishments.
 `,
