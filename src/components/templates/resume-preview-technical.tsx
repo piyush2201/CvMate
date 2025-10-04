@@ -1,6 +1,6 @@
+
 import { ParsedResume } from '@/lib/resume-parser-client';
 import { Mail, Phone, Linkedin, MapPin, Globe, CheckSquare } from 'lucide-react';
-import Image from 'next/image';
 
 type ResumePreviewProps = {
   parsedResume: ParsedResume;
@@ -47,7 +47,7 @@ const ResumePreviewTechnical = ({ parsedResume, profilePicture, onSectionClick }
            <div className="text-left mb-8">
             {profilePicture && (
                 <div className="w-24 h-24 rounded-full bg-primary mb-4 relative overflow-hidden">
-                    <Image src={profilePicture} alt={parsedResume.name} layout="fill" objectFit="cover" />
+                    <img src={profilePicture} alt={parsedResume.name} className="w-full h-full object-cover" />
                 </div>
             )}
             <h1 className="text-3xl font-bold tracking-tighter text-gray-900" dangerouslySetInnerHTML={{ __html: parsedResume.name }}></h1>
