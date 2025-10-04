@@ -7,7 +7,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
 const ResumeParserInputSchema = z.object({
   resumeText: z.string().optional().describe('The text content of the resume.'),
@@ -51,9 +51,9 @@ const resumeParserPrompt = ai.definePrompt({
 
 - Extract the person's full name.
 - Extract all contact information into a list of strings (email, phone, LinkedIn, location, etc.).
-- Identify all sections of the resume (e.g., Summary, Experience, Education, Skills, Projects).
+- Identify all sections of the resume (e.g., Summary, Experience, Education, Skills, Projects, Certifications).
 - For each section, extract the items.
-- For Experience and Education sections, each item should have a title, subtitle (company/university), date range, and a list of bullet points.
+- For Experience, Education and Certifications sections, each item should have a title, subtitle (company/university), and date range.
 - For sections like Skills, you can extract the content as an array of strings under the 'items' key.
 - For a Professional Summary, extract the paragraph(s) as a string item.
 

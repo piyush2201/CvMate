@@ -7,7 +7,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
 const RoleInputSchema = z.object({
   jobTitle: z.string().describe('The job title for which to generate a resume.'),
@@ -51,6 +51,7 @@ The resume should include the following sections, all tailored to the role of a 
 - An "Experience" section with 2-3 realistic job entries, including company, role, dates, and impactful bullet points.
 - A "Projects" section with 1-2 relevant personal or professional projects.
 - An "Education" section with a plausible degree and university.
+- A "Certifications" section with 1-2 relevant certifications for the role.
 
 Generate content that is high-quality and typical for a candidate in this role. Make up realistic company names, project details, and accomplishments.
 `,
