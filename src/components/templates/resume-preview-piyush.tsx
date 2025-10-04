@@ -23,7 +23,7 @@ const renderContactInfo = (contactLines: string[]) => {
         if (line.trim().startsWith('<a')) {
           const tempDiv = document.createElement('div');
           tempDiv.innerHTML = line;
-          const anchor = tempDiv.firstElementChild;
+          const anchor = tempDiv.firstElementChild as HTMLAnchorElement;
           if (anchor) {
             const href = anchor.getAttribute('href') || '#';
             const text = anchor.innerHTML;
@@ -64,7 +64,6 @@ const ResumePreviewPiyush = ({ parsedResume, onSectionClick }: ResumePreviewProp
       </div>
       
       {parsedResume.sections.map((section, index) => {
-        const isCoursework = section.title.toLowerCase().includes('coursework');
         const isSkills = section.title.toLowerCase().includes('skills summary');
         
         return (

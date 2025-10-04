@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 
 type ResumePreviewProps = {
   resumeText: string; // This is html
-  template?: 'classic' | 'modern' | 'creative' | 'minimalist' | 'technical' | 'chronological' | 'piyush';
+  template?: string;
   profilePicture: string | null;
   forceRender?: number;
 };
@@ -61,7 +61,7 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
       if (!isClient) {
         return <Skeleton className="w-full aspect-[210/297]" />;
       }
-      const props = { parsedResume, onSectionClick: handleSectionClick, profilePicture };
+      const props = { parsedResume, onSectionClick, profilePicture };
       switch (template) {
         case 'modern':
           return <ResumePreviewModern {...props} />;
