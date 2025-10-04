@@ -6,7 +6,6 @@ import EditorPanel from './editor-panel';
 import ResumePreview from './resume-preview';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { templates } from '@/lib/resume-templates';
-import { ScrollArea } from './ui/scroll-area';
 import { Button } from './ui/button';
 import { Download, Loader2, RefreshCw } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -43,7 +42,7 @@ export default function ResumeCraftMain() {
       }
       
       const canvas = await html2canvas(previewElement, {
-        scale: 2, // Use a lower scale to balance quality and file size
+        scale: 2, 
         useCORS: true,
         logging: false,
         width: previewElement.offsetWidth,
@@ -56,7 +55,7 @@ export default function ResumeCraftMain() {
         (previewElement.firstChild as HTMLElement).style.boxShadow = originalBoxShadow;
       }
   
-      const imgData = canvas.toDataURL('image/jpeg', 0.95); // Use JPEG with high quality
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
       
       const pdf = new jsPDF({
         orientation: 'portrait',
@@ -69,14 +68,14 @@ export default function ResumeCraftMain() {
       
       const imgWidth = canvas.width;
       const imgHeight = canvas.height;
-      const ratio = imgWidth / imgHeight;
+      const ratio = imgHeight / imgWidth;
       
       let newImgWidth = pdfWidth;
-      let newImgHeight = newImgWidth / ratio;
+      let newImgHeight = newImgWidth * ratio;
 
       if (newImgHeight > pdfHeight) {
           newImgHeight = pdfHeight;
-          newImgWidth = newImgHeight * ratio;
+          newImgWidth = newImgHeight / ratio;
       }
 
       const imgX = (pdfWidth - newImgWidth) / 2;
@@ -109,7 +108,7 @@ export default function ResumeCraftMain() {
         setProfilePicture={setProfilePicture}
       />
       <div className="md:sticky top-8">
-        <Card className="h-auto lg:h-[calc(100vh-6rem)]">
+        <Card>
           <CardHeader>
             <div className="flex justify-between items-center gap-2">
               <CardTitle>Resume Preview</CardTitle>
@@ -129,11 +128,9 @@ export default function ResumeCraftMain() {
               </div>
             </div>
           </CardHeader>
-          <ScrollArea className="h-full w-full">
             <CardContent className="p-2 sm:p-4 md:p-6">
                 <ResumePreview forceRender={forceRender} resumeText={resumeText} template={template} profilePicture={profilePicture} ref={resumePreviewRef} />
             </CardContent>
-          </ScrollArea>
         </Card>
       </div>
     </div>
