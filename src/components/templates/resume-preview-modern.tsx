@@ -33,8 +33,12 @@ const renderContactInfo = (contactLines: string[]) => {
 };
 
 const ResumePreviewModern = ({ parsedResume, onSectionClick }: ResumePreviewProps) => {
+  const skillsSection = parsedResume.sections.find(s => s.title.toLowerCase() === 'skills');
+  const educationSection = parsedResume.sections.find(s => s.title.toLowerCase() === 'education');
+  const otherSections = parsedResume.sections.filter(s => !['skills', 'education'].includes(s.title.toLowerCase()));
+
   return (
-    <div className="bg-white p-8 shadow-lg aspect-[210/297] w-full text-gray-800 font-sans">
+    <div className="bg-white p-8 shadow-lg w-full text-gray-800 font-sans min-h-[297mm]">
       <header className="flex items-center justify-between border-b-4 border-primary pb-4 mb-6">
         <div>
           <h1 className="text-5xl font-extrabold tracking-tighter text-gray-900" dangerouslySetInnerHTML={{ __html: parsedResume.name }}></h1>
@@ -47,75 +51,86 @@ const ResumePreviewModern = ({ parsedResume, onSectionClick }: ResumePreviewProp
         </div>
       }
       
-      <div className="grid grid-cols-3 gap-8">
-        <div className="col-span-2">
-            {parsedResume.sections.filter(s => !['skills', 'education'].includes(s.title.toLowerCase())).map((section, index) => (
-                <div key={index} className="mb-6">
-                <h2 
-                  className="text-sm font-bold text-primary uppercase tracking-widest mb-3 cursor-pointer hover:text-blue-700"
-                  onClick={() => onSectionClick(section.title)}
-                  dangerouslySetInnerHTML={{ __html: section.title }}
-                >
-                </h2>
-                <div className="space-y-4 text-sm">
-                    {section.items.map((item, itemIndex) => {
-                    if (typeof item === 'string') {
-                        return <p key={itemIndex} className="text-gray-600" dangerouslySetInnerHTML={{ __html: item }}></p>;
-                    }
-                    return (
-                        <div key={itemIndex}>
-                        <div className="flex justify-between items-baseline">
-                            <h3 className="font-bold text-lg text-gray-800" dangerouslySetInnerHTML={{ __html: item.title }}></h3>
-                            {item.dateRange && <p className="text-xs font-mono text-gray-500" dangerouslySetInnerHTML={{ __html: item.dateRange }}></p>}
-                        </div>
-                        {item.subtitle && <h4 className="font-semibold text-gray-600 italic -mt-1" dangerouslySetInnerHTML={{ __html: item.subtitle }}></h4>}
+      <div className="space-y-6">
+        {otherSections.map((section, index) => (
+            <div key={`other-${index}`} className="mb-6">
+            <h2 
+              className="text-sm font-bold text-primary uppercase tracking-widest mb-3 cursor-pointer hover:text-blue-700"
+              onClick={() => onSectionClick(section.title)}
+              dangerouslySetInnerHTML={{ __html: section.title }}
+            >
+            </h2>
+            <div className="space-y-4 text-sm">
+                {section.items.map((item, itemIndex) => {
+                if (typeof item === 'string') {
+                    return <p key={itemIndex} className="text-gray-600" dangerouslySetInnerHTML={{ __html: item }}></p>;
+                }
+                return (
+                    <div key={itemIndex}>
+                    <div className="flex justify-between items-baseline">
+                        <h3 className="font-bold text-lg text-gray-800" dangerouslySetInnerHTML={{ __html: item.title }}></h3>
+                        {item.dateRange && <p className="text-xs font-mono text-gray-500" dangerouslySetInnerHTML={{ __html: item.dateRange }}></p>}
+                    </div>
+                    {item.subtitle && <h4 className="font-semibold text-gray-600 italic -mt-1" dangerouslySetInnerHTML={{ __html: item.subtitle }}></h4>}
+                    {item.points && item.points.length > 0 && (
+                        <ul className="list-disc list-outside pl-5 mt-1 space-y-1 text-gray-600">
+                        {item.points.map((point, pointIndex) => (
+                            <li key={pointIndex} dangerouslySetInnerHTML={{ __html: point }}></li>
+                        ))}
+                        </ul>
+                    )}
+                    </div>
+                );
+                })}
+            </div>
+            </div>
+        ))}
+        {skillsSection && (
+          <div key="skills" className="mb-6">
+            <h2 
+              className="text-sm font-bold text-primary uppercase tracking-widest mb-3 cursor-pointer hover:text-blue-700"
+              onClick={() => onSectionClick(skillsSection.title)}
+              dangerouslySetInnerHTML={{ __html: skillsSection.title }}
+            >
+            </h2>
+            <div className="space-y-3 text-sm">
+              {skillsSection.items.map((item, itemIndex) => (
+                <p key={itemIndex} className="text-gray-600 bg-gray-100 p-2 rounded" dangerouslySetInnerHTML={{ __html: typeof item === 'string' ? item : item.title }}></p>
+              ))}
+            </div>
+          </div>
+        )}
+        {educationSection && (
+          <div key="education" className="mb-6">
+            <h2 
+              className="text-sm font-bold text-primary uppercase tracking-widest mb-3 cursor-pointer hover:text-blue-700"
+              onClick={() => onSectionClick(educationSection.title)}
+              dangerouslySetInnerHTML={{ __html: educationSection.title }}
+            >
+            </h2>
+            <div className="space-y-3 text-sm">
+              {educationSection.items.map((item, itemIndex) => {
+                if (typeof item === 'string') {
+                    return <p key={itemIndex} className="text-gray-600" dangerouslySetInnerHTML={{ __html: item }}></p>;
+                }
+                return (
+                    <div key={itemIndex} className="text-xs">
+                        <h3 className="font-bold text-gray-800" dangerouslySetInnerHTML={{ __html: item.title }}></h3>
+                        {item.subtitle && <h4 className="text-gray-600" dangerouslySetInnerHTML={{ __html: item.subtitle }}></h4>}
+                        {item.dateRange && <p className="text-gray-500 font-mono" dangerouslySetInnerHTML={{ __html: item.dateRange }}></p>}
                         {item.points && item.points.length > 0 && (
-                            <ul className="list-disc list-outside pl-5 mt-1 space-y-1 text-gray-600">
+                            <ul className="mt-1 space-y-1 text-gray-600">
                             {item.points.map((point, pointIndex) => (
                                 <li key={pointIndex} dangerouslySetInnerHTML={{ __html: point }}></li>
                             ))}
                             </ul>
                         )}
-                        </div>
-                    );
-                    })}
-                </div>
-                </div>
-            ))}
-        </div>
-        <div className="col-span-1">
-             {parsedResume.sections.filter(s => ['skills', 'education'].includes(s.title.toLowerCase())).map((section, index) => (
-                <div key={index} className="mb-6">
-                <h2 
-                  className="text-sm font-bold text-primary uppercase tracking-widest mb-3 cursor-pointer hover:text-blue-700"
-                  onClick={() => onSectionClick(section.title)}
-                  dangerouslySetInnerHTML={{ __html: section.title }}
-                >
-                </h2>
-                <div className="space-y-3 text-sm">
-                    {section.items.map((item, itemIndex) => {
-                    if (typeof item === 'string') {
-                        return <p key={itemIndex} className="text-gray-600 bg-gray-100 p-2 rounded" dangerouslySetInnerHTML={{ __html: item }}></p>;
-                    }
-                    return (
-                        <div key={itemIndex} className="text-xs">
-                            <h3 className="font-bold text-gray-800" dangerouslySetInnerHTML={{ __html: item.title }}></h3>
-                            {item.subtitle && <h4 className="text-gray-600" dangerouslySetInnerHTML={{ __html: item.subtitle }}></h4>}
-                            {item.dateRange && <p className="text-gray-500 font-mono" dangerouslySetInnerHTML={{ __html: item.dateRange }}></p>}
-                            {item.points && item.points.length > 0 && (
-                                <ul className="mt-1 space-y-1 text-gray-600">
-                                {item.points.map((point, pointIndex) => (
-                                    <li key={pointIndex} dangerouslySetInnerHTML={{ __html: point }}></li>
-                                ))}
-                                </ul>
-                            )}
-                        </div>
-                    );
-                    })}
-                </div>
-                </div>
-            ))}
-        </div>
+                    </div>
+                );
+                })}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
