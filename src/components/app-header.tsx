@@ -1,9 +1,9 @@
 
 'use client'
 
-import { Download, FileText, Loader2, RefreshCw } from 'lucide-react';
+import { Download, FileText, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
-import { useRef, useState } from 'react';
+import { useRef, useState, memo } from 'react';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import ResumePreview from './resume-preview';
@@ -14,7 +14,7 @@ type AppHeaderProps = {
     profilePicture: string | null;
 }
 
-const AppHeader = ({ resumeText, template, profilePicture }: AppHeaderProps) => {
+const AppHeader = memo(({ resumeText, template, profilePicture }: AppHeaderProps) => {
     const resumePreviewForDownload = useRef<HTMLDivElement>(null);
     const [isDownloading, setIsDownloading] = useState(false);
 
@@ -96,6 +96,8 @@ const AppHeader = ({ resumeText, template, profilePicture }: AppHeaderProps) => 
     </div>
     </>
   );
-};
+});
+
+AppHeader.displayName = 'AppHeader';
 
 export default AppHeader;

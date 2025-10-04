@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -5,16 +6,17 @@ import KeywordSuggestions from './keyword-suggestions';
 import PersonalizedRecs from './personalized-recs';
 import AtsScore from './ats-score';
 import { Lightbulb, Bot, Award } from 'lucide-react';
+import React from 'react';
 
 type AIAssistantProps = {
   resumeText: string;
   jobDescription: string;
 };
 
-export default function AIAssistant({
+const AIAssistant = React.memo(({
   resumeText,
   jobDescription,
-}: AIAssistantProps) {
+}: AIAssistantProps) => {
   return (
     <Tabs defaultValue="keywords" className="w-full">
       <TabsList className="grid w-full grid-cols-3">
@@ -42,4 +44,8 @@ export default function AIAssistant({
       </TabsContent>
     </Tabs>
   );
-}
+});
+
+AIAssistant.displayName = 'AIAssistant';
+
+export default AIAssistant;

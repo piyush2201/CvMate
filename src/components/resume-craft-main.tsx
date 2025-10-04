@@ -11,8 +11,10 @@ import { Card } from './ui/card';
 type ResumeCraftMainProps = {
   resumeText: string;
   setResumeText: Dispatch<SetStateAction<string>>;
+  debouncedResumeText: string;
   jobDescription: string;
   setJobDescription: Dispatch<SetStateAction<string>>;
+  debouncedJobDescription: string;
   template: string;
   setTemplate: Dispatch<SetStateAction<string>>;
   profilePicture: string | null;
@@ -22,8 +24,10 @@ type ResumeCraftMainProps = {
 export default function ResumeCraftMain({
   resumeText,
   setResumeText,
+  debouncedResumeText,
   jobDescription,
   setJobDescription,
+  debouncedJobDescription,
   template,
   setTemplate,
   profilePicture,
@@ -48,12 +52,12 @@ export default function ResumeCraftMain({
       <ScrollArea className="h-full">
         <div className="space-y-8">
             <Card className="p-4">
-                 <AIAssistant resumeText={resumeText} jobDescription={jobDescription} />
+                 <AIAssistant resumeText={debouncedResumeText} jobDescription={debouncedJobDescription} />
             </Card>
             <Card className="border">
                 <div className="p-4 bg-white">
                     <ResumePreview
-                        resumeText={resumeText}
+                        resumeText={debouncedResumeText}
                         template={template}
                         profilePicture={profilePicture}
                     />
@@ -64,5 +68,3 @@ export default function ResumeCraftMain({
     </div>
   );
 }
-
-    
