@@ -157,7 +157,7 @@ export default function EditorPanel({
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
                   <SelectContent>
-                    {templates.filter(t => t.id !== 'piyushs-resume').map(template => (
+                    {templates.filter(t => t.id !== 'piyushs-resume' && t.id !== 'cse-template').map(template => (
                       <SelectItem key={template.id} value={template.id}>
                         {template.name}
                       </SelectItem>
@@ -179,6 +179,7 @@ export default function EditorPanel({
                      <SelectItem value="technical">Technical</SelectItem>
                      <SelectItem value="chronological">Chronological</SelectItem>
                      <SelectItem value="piyush">Piyush's Resume</SelectItem>
+                     <SelectItem value="cse-template">CSE Template</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

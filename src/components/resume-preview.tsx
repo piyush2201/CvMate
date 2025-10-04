@@ -8,6 +8,7 @@ import ResumePreviewMinimalist from './templates/resume-preview-minimalist';
 import ResumePreviewTechnical from './templates/resume-preview-technical';
 import ResumePreviewChronological from './templates/resume-preview-chronological';
 import ResumePreviewPiyush from './templates/resume-preview-piyush';
+import ResumePreviewCse from './templates/resume-preview-cse';
 import { Skeleton } from './ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -41,7 +42,6 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
         return { name: '', contactInfo: [], sections: [] };
       }
       return parseResumeText(resumeText);
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [resumeText, isClient, forceRender]);
 
     const handleSectionClick = useCallback((sectionTitle: string) => {
@@ -75,6 +75,8 @@ const ResumePreview = forwardRef<HTMLDivElement, ResumePreviewProps>(
           return <ResumePreviewChronological {...props} />;
         case 'piyush':
           return <ResumePreviewPiyush {...props} />;
+        case 'cse-template':
+            return <ResumePreviewCse {...props} />;
         case 'classic':
         default:
           return <ResumePreviewClassic {...props} />;
