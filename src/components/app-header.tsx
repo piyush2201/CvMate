@@ -25,38 +25,48 @@ const AppHeader = memo(({ resumeText, debouncedResumeText, template, profilePict
     
         setIsDownloading(true);
         try {
-          const canvas = await html2canvas(input, {
-            scale: 2, // Higher scale for better resolution
-            useCORS: true,
-            logging: false,
-          });
-          
-          const imgData = canvas.toDataURL('image/png');
-          const pdf = new jsPDF('p', 'mm', 'a4');
-          const pdfWidth = pdf.internal.pageSize.getWidth();
-          const pdfHeight = pdf.internal.pageSize.getHeight();
-          
-          const canvasWidth = canvas.width;
-          const canvasHeight = canvas.height;
-          const canvasAspectRatio = canvasWidth / canvasHeight;
-          
-          let imgWidth = pdfWidth;
-          let imgHeight = pdfWidth / canvasAspectRatio;
+            const originalWidth = input.offsetWidth;
+            const originalHeight = input.offsetHeight;
+            
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
     
-          let heightLeft = imgHeight;
-          let position = 0;
+            // The A4 aspect ratio
+            const a4AspectRatio = pdfWidth / pdfHeight;
     
-          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-          heightLeft -= pdfHeight;
+            // We'll use the PDF width to decide the canvas width
+            const canvasWidth = originalWidth;
+            // The height of one 'page' in the canvas
+            const canvasPageHeight = canvasWidth / a4AspectRatio;
     
-          while (heightLeft > 0) {
-            position = heightLeft - imgHeight;
-            pdf.addPage();
-            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-            heightLeft -= pdfHeight;
-          }
+            const totalPages = Math.ceil(originalHeight / canvasPageHeight);
     
-          pdf.save('resume.pdf');
+            for (let i = 0; i < totalPages; i++) {
+                const yOffset = -i * canvasPageHeight;
+    
+                const canvas = await html2canvas(input, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    width: canvasWidth,
+                    height: canvasPageHeight,
+                    y: i * canvasPageHeight,
+                    windowWidth: canvasWidth,
+                    windowHeight: originalHeight,
+                    scrollX: 0,
+                    scrollY: yOffset
+                });
+    
+                const imgData = canvas.toDataURL('image/png');
+    
+                if (i > 0) {
+                    pdf.addPage();
+                }
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            }
+    
+            pdf.save('resume.pdf');
         } catch (error) {
           console.error('Error generating PDF:', error);
         } finally {
